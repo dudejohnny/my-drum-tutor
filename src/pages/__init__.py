@@ -2,10 +2,12 @@ from src.pages import (
     align,
     catalog,
     free_play,
+    history,
     import_preview,
     practice,
     results,
     song_editor,
+    statistics,
     trainer,
 )
 
@@ -18,4 +20,6 @@ PAGES = {
     "editor": song_editor.open_page,
     "align": align.open_page,
     "free": free_play.open_page,
+    "history": history.open_page,
+    "statistics": statistics.open_page,
 }

@@ -16,6 +16,10 @@ BarGridData = make_dataclass(
     "BarGridData", ["theme", "scores", "bar_count", "on_bar"], frozen=True, slots=True
 )
 
+ColumnData = make_dataclass(
+    "ColumnData", ["theme", "values", "labels", "unit"], frozen=True, slots=True
+)
+MonthData = make_dataclass("MonthData", ["theme", "days"], frozen=True, slots=True)
 StairData = make_dataclass("StairData", ["theme", "values"], frozen=True, slots=True)
 
 BARS_PER_ROW = 32
@@ -211,5 +215,59 @@ def stairs(stair_data, *, height=200):
         box = QRectF(12, bottom + 5, widget.width() - 24, 14)
         painter.drawText(box, Qt.AlignmentFlag.AlignLeft, f"{values[0]:.0f} BPM")
         painter.drawText(box, Qt.AlignmentFlag.AlignRight, f"{values[-1]:.0f} BPM")
+
+    return plot_widget(height, draw)
+
+
+def column_plot(column_data, *, height=150):
+    theme = column_data.theme
+    values = column_data.values
+
+    def draw(painter, widget):
+        small_font(painter)
+        bottom = widget.height() - 16
+        step = widget.width() / max(1, len(values))
+        highest = max(values, default=0) or 1
+        for i, value in enumerate(values):
+            size = max(2.0 if value else 1.0, (bottom - 16) * value / highest)
+            rect = QRectF(i * step + 2, bottom - size, max(1.0, step - 4), size)
+            rounded(painter, rect, color=theme.accent if value else theme.line, radius=2)
+        painter.setPen(QColor(theme.dim))
+        painter.drawText(QPointF(0, 11), f"{highest:.0f} {column_data.unit}")
+        for i, text in enumerate(column_data.labels):
+            if text:
+                painter.drawText(QPointF(i * step + 2, widget.height() - 3), text)
+
+    return plot_widget(height, draw)
+
+
+def month_plot(month_data, *, height=210):
+    theme = month_data.theme
+    days = month_data.days
+
+    def draw(painter, widget):
+        small_font(painter, 11)
+        width = widget.width() / 7
+        row_height = (widget.height() - 18) / max(1, len(days) // 7)
+        painter.setPen(QColor(theme.dim))
+        for i, name in enumerate(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]):
+            painter.drawText(
+                QRectF(i * width, 0, width, 16), Qt.AlignmentFlag.AlignCenter, name
+            )
+        for i, day in enumerate(days):
+            if not day.in_month:
+                continue
+            row, column = divmod(i, 7)
+            rect = QRectF(
+                column * width + 2, 18 + row * row_height + 2, width - 4, row_height - 4
+            )
+            played = day.seconds > 0
+            color = alpha(theme.accent, min(1.0, 0.35 + day.seconds / 3600))
+            rounded(painter, rect, color=color if played else theme.raised, radius=5)
+            painter.setPen(QColor("white" if played else theme.dim))
+            text = str(day.date.day)
+            if played:
+                text += f" · {max(1, round(day.seconds / 60))} min"
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, text)
 
     return plot_widget(height, draw)
