@@ -3,6 +3,7 @@ from functools import partial
 
 from src.ui.kit_view import PictureSetup, make_kit_picture
 from src.ui.plots import percent_bar
+from src.ui.settings.rows import field_row
 from src.ui.widgets import (
     Choice,
     SegmentSetup,
@@ -76,12 +77,6 @@ SOURCES = [
     Choice("both", "Both"),
 ]
 SOUNDS = [Choice("module", "Kit module"), Choice("app", "This app")]
-
-
-def field_row(title, *items):
-    name = label(title, role="dim")
-    name.setFixedWidth(100)
-    return row(name, *items, None, spacing=10)
 
 
 def source_card(input_setup, input_view):
