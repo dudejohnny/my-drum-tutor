@@ -62,3 +62,8 @@ def scripted_run(harness, song_id, *, offset):
         offset=offset,
         until=lambda: shows(harness, "RUN COMPLETE"),
     )
+
+
+def toast_text(harness):
+    labels = harness.context.shell.window.findChildren(QLabel, "toast")
+    return labels[0].text()

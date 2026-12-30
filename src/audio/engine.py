@@ -2,7 +2,7 @@ from collections import deque
 from dataclasses import make_dataclass
 from queue import SimpleQueue
 
-from src.audio.mixer import mix, mix_state
+from src.audio.mixer import drain, halt, mix, mix_state
 from src.audio.model import Reading
 
 EngineSetup = make_dataclass(
@@ -52,10 +52,11 @@ def open_engine(engine_setup):
 
     def switch(output_request):
         nonlocal port, problem, called_at
-        assert not state.rolling
         if port:
             port.close()
             port = None
+        drain(state)
+        halt(state)
         outcome = engine_setup.open_output(output_request, fill)
         problem = outcome.problem
         opened = outcome.value or engine_setup.open_fallback(output_request, fill).value

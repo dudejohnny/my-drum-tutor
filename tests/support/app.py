@@ -52,12 +52,12 @@ def open_harness():
     def screen():
         return app.context.shell.screen()
 
-    def press(text):
+    def press(text, *, nth=0):
         qt_application.processEvents()
         buttons = screen().widget.findChildren(QAbstractButton)
         shown = [b for b in buttons if b.isVisible() and b.text().startswith(text)]
         assert shown, [b.text() for b in buttons]
-        shown[0].click()
+        shown[nth].click()
         qt_application.processEvents()
 
     def shot(path):

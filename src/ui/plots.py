@@ -85,6 +85,11 @@ def line_plot(line_data, *, height=90):
 
 
 def percent_bar(theme, score, color):
+    def set_score(changed):
+        nonlocal score
+        score = changed
+        widget.update()
+
     def draw(painter, widget):
         middle = widget.height() / 2
         rounded(painter, QRectF(0, middle - 3, widget.width(), 6), color=theme.line, radius=3)
@@ -94,6 +99,7 @@ def percent_bar(theme, score, color):
 
     widget = plot_widget(12, draw)
     widget.setMinimumWidth(80)
+    widget.set_score = set_score
     return widget
 
 

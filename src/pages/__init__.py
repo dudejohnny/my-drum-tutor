@@ -6,6 +6,7 @@ from src.pages import (
     import_preview,
     practice,
     results,
+    settings,
     song_editor,
     statistics,
     trainer,
@@ -22,4 +23,5 @@ PAGES = {
     "free": free_play.open_page,
     "history": history.open_page,
     "statistics": statistics.open_page,
+    "settings": settings.open_page,
 }
