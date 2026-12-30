@@ -165,19 +165,21 @@ role, note_id)`, `Text(x, y, text, size, role, note_id, anchor)`, `Path(points, 
 width, role, note_id)`. Units are staff spaces; y grows downward; y=0 is the **top staff line**, 4
 the bottom. `role` is one of `staff note stem label section accent sticking`; `note_id` None or an id.
 
-`layout.py`: `ChartLine(bars, notes, sections, width, show_sticking)` is the input of a style.
+`layout.py`: `ChartLine(bars, notes, sections, width, show_sticking, previous_bar)` is the input of
+a style; `previous_bar` is the bar before the line, so a change of meter at a line start is drawn.
 `line_bars(bars, per_line) -> [[Bar]]`. Each bar has its own pad of 1.4 before its first tick, outside
 the tick scale:
 
     k = (width - 3.5 - 1 - 1.4 * len(bars)) / line_ticks
     x_at(chart_line, tick) = 3.5 + 1.4 * (bars before it in the line + 1) + (tick - line_start) * k
 
-The bar line is at `x_at(bar.start) - 1.4`. The playhead uses the same function: constant speed within
+The bar line is at `x_at(bar.start) - 1.4`. A head is drawn at `note_x`, which is `x_at` kept 0.8
+from both bar lines, so very late notes of a crowded bar do not touch the next one. The playhead uses the same function: constant speed within
 a bar, a step of 1.4 at the bar line. `tick_at_x` is the inverse, used for clicks; a click in a pad
 gives the bar's first tick.
 
 `rhythm.py`: `beat_rhythm(beat_input) -> [RhythmEvent]`, `RhythmEvent(tick, note_ids, value, dots,
-tuplet)`; `note_ids` empty means a rest. For each beam group:
+tuplet, length)`; `note_ids` empty means a rest and `length` is in ticks. For each beam group:
 
 1. Collect onsets in `[start - 24, end - 24)`, so a note played slightly early belongs to the beat it
    is meant for. The same rule decides its bar and line. Chords within 20 ticks are merged. Notes keep their own tick for drawing x only in
