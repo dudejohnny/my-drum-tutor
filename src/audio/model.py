@@ -8,6 +8,7 @@ Buses = make_dataclass(
         ("drums", float, 0.8),
         ("hits", float, 0.9),
         ("click", float, 0.7),
+        ("count", float, 0.7),
     ],
     frozen=True,
     slots=True,
