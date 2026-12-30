@@ -1,6 +1,7 @@
 import time
 from dataclasses import make_dataclass
 
+from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QAbstractButton, QApplication
 
 from src.app import AppSetup, application, open_app
@@ -67,6 +68,7 @@ def open_harness():
 
     def close():
         app.close()
+        qt_application.sendPostedEvents(None, QEvent.Type.DeferredDelete.value)
         qt_application.processEvents()
 
     return Harness(app, app.context, ports, run, until, screen, press, shot, close)
