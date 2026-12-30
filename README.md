@@ -4,6 +4,11 @@ A desktop app for practising drums with a computer keyboard or an electronic kit
 with a moving playhead, timing and dynamics grading, loops, a speed trainer, free play, history,
 MIDI import and your own audio as backing. Everything stays on this computer.
 
+## Why
+
+I am sick of rythem apps with colors and moving notes either in 2D or 3D,
+not to mention lack of support in importing midi files you want to practice.
+
 ## Run
 
 ```
