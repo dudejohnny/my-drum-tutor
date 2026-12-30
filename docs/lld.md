@@ -28,7 +28,7 @@ src/
                          settings/ one controller per settings page
   chart/     drums.py model.py timing.py midi_reader.py derive.py ornaments.py checks.py midi_writer.py
   notation/  shapes.py rhythm.py layout.py glyphs.py full.py heads.py
-  judging/   model.py matching.py timed.py waiting.py grid.py score.py trainer.py calibration.py
+  judging/   model.py matching.py timed.py listening.py waiting.py grid.py score.py trainer.py calibration.py
   stats/     bests.py weak_spots.py calendar.py suggestions.py
   audio/     model.py mixer.py engine.py clock.py schedule.py output_device.py output_silent.py
              synth.py kit_acoustic.py kit_electronic.py click_wood.py click_beep.py
@@ -53,7 +53,7 @@ tests/       same folders, and support/ with the stepped app harness
 - `store/model.py` holds every stored record, so `stats`, `session` and `ui` can use the records
   without touching the store. `ui` never imports other `store` files, `sounddevice` or `rtmidi2`.
 - Only `plugs.py` imports the alternatives of a plug point. One exception: `practice.py` holds
-  `JUDGES = {"play": timed, "listen": timed, "wait": waiting}`, since that is session logic.
+  `JUDGES = {"play": timed, "listen": listening, "wait": waiting}`, since that is session logic.
 
 ## 2. chart
 
@@ -245,6 +245,8 @@ Return the same object if nothing changed.
   `[at - span - late, at + on_time]` for flam and drag, `[at - on_time, at + span + on_time]` for a
   roll. Anything else is an `Extra`.
 - **timed.on_time(judging, at)**: waiting targets with `target.at + late < at` become missed.
+- **listening**: `timed` without dynamics, and without anything the user did not play: `on_time`
+  does nothing, so no note is missed, and a hit that would be an `Extra` is ignored.
 - **extend(judging, targets)**: appends a loop pass and drops passes older than the last two.
 - **rewind(judging, at)**: grades with `target.at >= at` go back to waiting, extras from then on go.
 - **waiting**: the open chord is every waiting target at the smallest open time (within 20 ms).

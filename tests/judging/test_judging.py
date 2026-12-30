@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 
 from src.chart.model import Bar, Note
-from src.judging import calibration, grid, score, timed, trainer, waiting
+from src.judging import calibration, grid, listening, score, timed, trainer, waiting
 from src.judging.model import (
     STRICTNESS,
     GridSetup,
@@ -92,6 +92,17 @@ def test_notes_expire_after_their_late_window():
     assert timed.on_time(judging, 1.13) is judging
     judging = timed.on_time(judging, 1.141)
     assert states(judging) == ["missed", "waiting"]
+
+
+def test_listening_marks_only_hit_early_and_late():
+    targets = [target(float(i), level="accent") for i in range(1, 6)]
+    judging = start(targets, judge=listening)
+    hits = [hit(1.0, level="ghost"), hit(1.9), hit(3.1), hit(3.5, "crash"), hit(4.5)]
+    judging = listening.on_time(play(judging, *hits, judge=listening), 20.0)
+    assert states(judging) == ["on_time", "early", "late", "waiting", "waiting"]
+    found = score.summarise(judging)
+    assert found.counts == score.Counts(on_time=1, early=1, late=1)
+    assert found.score == pytest.approx(100 * 2 / 3)
 
 
 def test_score_formula_counts_streak_and_stars():

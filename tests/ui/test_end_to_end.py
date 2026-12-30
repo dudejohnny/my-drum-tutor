@@ -5,7 +5,7 @@ from operator import attrgetter
 import pytest
 from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QLabel
 
 from src.chart.model import BarRange
 from src.chart.timing import seconds_at
@@ -83,6 +83,8 @@ def test_listen_mode_plays_to_the_end_and_saves_nothing(harness):
     harness.until(lambda: not rolling(harness), limit=60)
     harness.run(0.2)
     assert shows(harness, "LISTEN")
+    big = [w.text() for w in harness.screen().widget.findChildren(QLabel, "big")]
+    assert "—" in big and "0%" not in big
     assert saved_runs(harness) == []
 
 

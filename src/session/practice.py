@@ -3,7 +3,7 @@ from operator import attrgetter
 
 from src.chart.model import BarRange
 from src.chart.timing import seconds_at
-from src.judging import timed, trainer, waiting
+from src.judging import listening, timed, trainer, waiting
 from src.judging.model import STRICTNESS, JudgeSetup
 from src.judging.score import pass_summary, stored_grades, summarise
 from src.session.model import (
@@ -31,7 +31,7 @@ from src.session.plan import (
 )
 from src.store.model import RunRecord
 
-JUDGES = {"play": timed, "listen": timed, "wait": waiting}
+JUDGES = {"play": timed, "listen": listening, "wait": waiting}
 RUNNING = {"count_in", "playing"}
 SPEED_MIN, SPEED_MAX = 0.25, 2.0
 NEXT_PASS_AHEAD = 0.25

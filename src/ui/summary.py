@@ -1,4 +1,4 @@
-from dataclasses import fields, make_dataclass
+from dataclasses import astuple, fields, make_dataclass
 
 from PySide6.QtCore import QRectF
 from PySide6.QtGui import QPainter
@@ -100,10 +100,11 @@ def make_summary_bar(summary_setup):
     def show(summary_view):
         clear(layout)
         summary = summary_view.summary
+        played = any(astuple(summary.counts))
         left = column(
             label(summary_view.heading, role="caption"),
             row(
-                label(f"{summary.score:.0f}%", role="big"),
+                label(f"{summary.score:.0f}%" if played else "—", role="big"),
                 stars(summary.stars, theme, size=28),
                 None,
             ),

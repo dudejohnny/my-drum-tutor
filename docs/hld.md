@@ -72,7 +72,7 @@ Each row is a real choice in the requirements. Files in one row expose the same 
 | Choice | Files | Agreed API |
 | --- | --- | --- |
 | Notation style (PR-7) | `notation/full.py`, `notation/heads.py` | `line_shapes(chart_line) -> [Shape]` |
-| How hits are judged (PR-18, PR-27) | `judging/timed.py` (Play, Listen, loops), `judging/waiting.py` (Wait), `judging/grid.py` (free play, calibration) | `start(judge_setup)`, `on_hit(judging, hit)`, `on_time(judging, at)`, `rewind(judging, at)`. Each returns a new `Judging`, or the same object when nothing changed |
+| How hits are judged (PR-18, PR-27) | `judging/timed.py` (Play, loops), `judging/listening.py` (Listen), `judging/waiting.py` (Wait), `judging/grid.py` (free play, calibration) | `start(judge_setup)`, `on_hit(judging, hit)`, `on_time(judging, at)`, `rewind(judging, at)`. Each returns a new `Judging`, or the same object when nothing changed |
 | Backing (CA-12) | `audio/backing_midi.py`, `audio/backing_audio.py`, `audio/backing_none.py` | `render(backing_request) -> Pcm` |
 | Drum-kit sound (ST-14) | `audio/kit_acoustic.py`, `audio/kit_electronic.py` | `drum_pcm(drum_request) -> Pcm` |
 | Metronome sound (ST-14) | `audio/click_wood.py`, `audio/click_beep.py` | `click_pcm(click_request) -> Pcm` |
@@ -347,7 +347,8 @@ Decided here so that work can continue. Each is easy to change.
    passes are saved as runs; loop passes are not.
 9. **Wait mode is silent** apart from the user's own drums: music that stops at every note is not
    useful, and this keeps the audio engine simple.
-10. **Listen mode turns the song drums on.**
+10. **Listen mode turns the song drums on**, and marks only the notes the user plays: hit, early or
+    late. Notes left out, wrong hits and dynamics are not marked.
 11. **Calibration is also kept per input source**, because a keyboard and a kit differ and both can
     be used at once.
 12. **Starter content is a draft** until Johnny approves each piece (CA-5b).

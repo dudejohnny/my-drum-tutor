@@ -39,7 +39,7 @@ tried by a person with a real kit, by ear, on Windows or on an Intel Mac.
 | PR-14 | `session/plan.py`, `audio/click_*.py` | test (accent, toggle); volume: test settings; heard: NOT VERIFIED |
 | PR-15, 16 | `session/player.py`, `audio/mixer.py` | test toggles are kept; heard: NOT VERIFIED |
 | PR-17 | `session/plan.py` | test audio and session; beats on screen: screen |
-| PR-18 | `session/practice.py`, `judging/` | test `ui/test_end_to_end.py`, session |
+| PR-18 | `session/practice.py`, `judging/` | test `ui/test_end_to_end.py`, session, `judging` (Listen marks no misses) |
 | PR-19, 19a | `judging/trainer.py`, `pages/trainer.py` | test `judging`, `ui/test_trainer.py` |
 | PR-20 | `session/practice.py` | test session, `ui/test_practice.py` |
 | PR-21 | `ui/practice.py`, `ui/meter.py` | screen practice |

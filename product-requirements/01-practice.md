@@ -61,7 +61,7 @@ red note with a `+` in bar 6 is a wrong hit.
 
 | ID | Requirement | State |
 | --- | --- | --- |
-| PR-18 | Three modes, chosen on the practice screen. **Play** (default): the song runs, the user is graded, and the run is saved to history. **Wait**: the playhead stops at each note until the right drum is hit; there is no timing grade. **Listen**: the song plays with its drums and the user may play along and see feedback, but nothing is scored or saved to history. | Agreed |
+| PR-18 | Three modes, chosen on the practice screen. **Play** (default): the song runs, the user is graded, and the run is saved to history. **Wait**: the playhead stops at each note until the right drum is hit; there is no timing grade. **Listen**: the song plays with its drums and the user may play along and see which notes were hit, early or late. No note is marked as missed, wrong hits are not shown, and nothing is scored or saved to history. | Agreed |
 | PR-19 | **Speed trainer**, for a loop or a whole song. The user sets a start tempo, an end tempo, how many BPM (or percent) to add at each step, the score that counts as a success (90% by default, adjustable from 60% to 100%), and how many successes are needed at one tempo before stepping up: 1, 2 or 3. A failed pass repeats the same tempo. The screen shows the current step and the successes so far, for example "96 BPM · 1 of 2". | Agreed |
 | PR-19a | In the speed trainer the required successes must be in a row: a failed pass resets the count. The tempo never steps back down by itself. | Agreed |
 
@@ -79,7 +79,7 @@ is what the practice screen shows while the trainer runs.
 | --- | --- | --- |
 | PR-20 | Play, stop and restart from the beginning. While stopped, clicking a bar (outside loop selection) sets where play starts; it then starts there after the count-in. Space toggles play/stop. | Agreed |
 | PR-21 | During play the screen shows running accuracy, the current streak of on-time notes, and the timing of the last hit in milliseconds on an early–late meter. | Agreed |
-| PR-21a | **Wrong hits in Play and Listen modes**: a hit on the wrong drum, or where nothing is expected, is drawn on the staff as a mistake note on the line of the drum that was hit, at the moment it was hit. It stays on the chart until the next pass or run. | Agreed |
+| PR-21a | **Wrong hits in Play mode**: a hit on the wrong drum, or where nothing is expected, is drawn on the staff as a mistake note on the line of the drum that was hit, at the moment it was hit. It stays on the chart until the next pass or run. | Agreed |
 | PR-21b | **Hit shadow in Wait mode**: while the playhead waits, a wrong hit appears as a translucent shadow note on the line of the drum that was hit, next to the expected notes, and fades away completely after about a second. For a chord, the expected notes that have been hit are marked so the user sees which ones are still missing. | Agreed |
 | PR-22 | A row (or picture) of the kit shows each drum with its key or pad and lights up when hit. | Agreed |
 | PR-23 | Pausing is allowed. Resuming gives a count-in. History does not record that a run was paused. | Agreed |

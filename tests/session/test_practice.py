@@ -172,6 +172,15 @@ def test_listen_and_loop_runs_are_not_saved():
     assert done.phase == "finished" and not any(isinstance(s, SaveRun) for s in saves)
 
 
+def test_listening_without_playing_marks_nothing():
+    state = practice.press_play(practice.set_mode(fresh(), "listen").practice).practice
+    state = frame(state, 0.0).practice
+    for at in [1.0, 2.0, 3.0, 5.0]:
+        state = frame(state, at).practice
+    assert state.phase == "finished" and state.passes
+    assert {grade.state for grade in state.judging.grades} == {"waiting"}
+
+
 def test_tapping_in_the_count_in_is_free():
     state = frame(started(), -1.0, hit(-1.0, "kick"), hit(-0.5, "snare")).practice
     assert not state.judging.extras and not state.hits

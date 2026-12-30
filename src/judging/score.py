@@ -77,6 +77,7 @@ def longest_streak(grades, extras):
 
 
 def summary_of(grades, extras, best_streak):
+    grades = [grade for grade in grades if grade.state != "waiting"]
     score = percent(grades, extras)
     found = offsets(grades)
     return Summary(

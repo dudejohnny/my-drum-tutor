@@ -11,7 +11,7 @@ the last ten runs, and suggested next steps.
 
 | ID | Requirement | State |
 | --- | --- | --- |
-| SC-1 | Every expected note ends in one state: **on time**, **early**, **late** or **missed**. A hit that matches no expected note is an **extra**. | Agreed (as in the demo) |
+| SC-1 | Every expected note ends in one state: **on time**, **early**, **late** or **missed**. A hit that matches no expected note is an **extra**. Listen mode only marks on time, early and late. | Agreed (as in the demo) |
 | SC-2 | Each state has its own colour, shown on the note itself as soon as it is graded: on time green, early blue, late amber, missed red, extra red with a mark. Colours also differ in shape or mark so they do not rely on colour alone. | Agreed |
 | SC-3 | Default windows: on time within ±40 ms; early or late up to ±140 ms; beyond that the note is missed. | Agreed |
 | SC-4 | Three strictness levels change the windows: Relaxed (±60 / ±180 ms), Standard (±40 / ±140 ms), Strict (±25 / ±100 ms). The level is stored with each run, and best scores are kept per level. The numbers may be tuned after trying them on a real kit. | Agreed |
