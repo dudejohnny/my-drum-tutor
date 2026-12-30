@@ -2,6 +2,7 @@ from dataclasses import replace
 from itertools import groupby
 from operator import attrgetter
 
+import pytest
 from PySide6.QtCore import QMimeData, QPointF, Qt, QUrl
 from PySide6.QtGui import QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import QApplication
@@ -85,6 +86,7 @@ def test_listen_mode_plays_to_the_end_and_saves_nothing(harness):
     assert saved_runs(harness) == []
 
 
+@pytest.mark.filterwarnings("ignore:Function. 'QDragEnterEvent:DeprecationWarning")
 def test_a_file_dropped_on_the_window_opens_the_import_preview(harness, tmp_path):
     path = tmp_path / "dropped.mid"
     path.write_bytes(build(PIECES[0]).data)
