@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QLabel, QWidget
+from PySide6.QtWidgets import QApplication, QLabel, QWidget
 
 from src.chart.timing import seconds_at
 from src.context import PracticeRoute, Route
@@ -14,6 +14,7 @@ def chart_view(harness):
 
 
 def shows(harness, text):
+    QApplication.processEvents()
     labels = harness.screen().widget.findChildren(QLabel)
     return any(label.isVisible() and text in label.text() for label in labels)
 

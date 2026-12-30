@@ -2,10 +2,18 @@ from dataclasses import make_dataclass
 
 from src.chart.midi_writer import PlayedHit, Recording, write_hits
 from src.context import Route
+from src.session.player import PlayerSetup, open_player
 from src.store import users
+from src.ui.chart_view import ChartData
 from src.ui.dialogs import PathRequest, ask_save_path
 from src.ui.header import DeviceView, HeaderSetup, UserView, make_header
 
+PlayRequest = make_dataclass(
+    "PlayRequest",
+    ["loaded_song", "practice_options", "save_run", "save_time"],
+    frozen=True,
+    slots=True,
+)
 ExportedPlaying = make_dataclass(
     "ExportedPlaying", ["title", "bpm", "hits"], frozen=True, slots=True
 )
@@ -61,3 +69,36 @@ def export_playing(context, exported_playing):
         ]
         path.write_bytes(write_hits(Recording(title, exported_playing.bpm, hits)))
         context.shell.toast(f"Saved {path.name}")
+
+
+def chart_data_for(context, chart):
+    preferences = context.profile.preferences()
+    return ChartData(
+        chart=chart,
+        line_shapes=context.plugs.notations[preferences.notation_style],
+        style=preferences.notation_style,
+        bars_per_line=preferences.bars_per_line,
+        notation_scale=preferences.notation_scale,
+        show_sticking=preferences.show_sticking,
+    )
+
+
+def player_for(context, play_request):
+    devices, loaded = context.devices, play_request.loaded_song
+    return open_player(
+        PlayerSetup(
+            engine=devices.engine,
+            worker=devices.worker,
+            loaded_song=loaded,
+            practice_options=play_request.practice_options,
+            render=context.plugs.backings[loaded.details.backing_kind],
+            drum_pcm=devices.drum_pcm,
+            click_pcm=devices.click_pcm,
+            audio_settings=context.profile.audio,
+            calibration=devices.calibration,
+            level_of=devices.level_of,
+            save_run=play_request.save_run,
+            save_time=play_request.save_time,
+            lost_device=lambda: None,
+        )
+    )

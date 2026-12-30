@@ -10,6 +10,7 @@ PracticeRoute = make_dataclass(
         ("bpm", float, None),
         ("trainer", object, None),
         ("autoplay", bool, False),
+        ("editing", bool, False),
     ],
     frozen=True,
     slots=True,

@@ -16,6 +16,7 @@ from src.ui.widgets import (
     ToggleSetup,
     box,
     button,
+    clear,
     column,
     combo,
     label,
@@ -46,6 +47,7 @@ PracticeSetup = make_dataclass(
         "on_mode",
         "on_strictness",
         "on_trainer",
+        "on_edit",
     ],
     frozen=True,
     slots=True,
@@ -63,6 +65,7 @@ PracticeView = make_dataclass(
         "song_bpm",
         "bpm_limits",
         "backing_label",
+        ("fix_widget", object, None),
     ],
     frozen=True,
     slots=True,
@@ -219,6 +222,8 @@ def control_bar(practice_setup, practice_view):
         SegmentSetup(STRICTNESS, preferences.strictness, practice_setup.on_strictness)
     )
     trainer = button("Speed trainer…", practice_setup.on_trainer, tip="Ctrl+T")
+    editing = practice_view.fix_widget is not None
+    edit = button("Done editing" if editing else "Edit chart", practice_setup.on_edit)
 
     layout = row(
         row(restart, play, spacing=10),
@@ -228,7 +233,7 @@ def control_bar(practice_setup, practice_view):
         drums_layout,
         backing_layout,
         panel("COUNT-IN", count_in, trainer),
-        panel("MODE", modes, row(strictness, None)),
+        panel("MODE", modes, row(strictness, edit, None)),
         spacing=22,
         margins=12,
     )
@@ -246,7 +251,7 @@ def control_bar(practice_setup, practice_view):
         mode_buttons = modes.findChildren(type(restart))
         for choice, widget in zip(MODES, mode_buttons, strict=True):
             widget.setChecked(choice.value == practice_live.mode)
-        for widget in [loop_switch, between, count_in, modes, strictness, trainer]:
+        for widget in [loop_switch, between, count_in, modes, strictness, trainer, edit]:
             widget.setEnabled(not running)
 
     def update_audio(audio_settings):
@@ -324,12 +329,14 @@ def make_practice(practice_setup):
     bottom.layout().setStretch(1, 1)
     summary = make_summary_bar(practice_setup.summary_setup)
     controls_slot = column()
+    fix_slot = column()
     body = column(
         row(label("SONG MAP", role="caption"), None),
         song_map.widget,
         chart.widget,
         controls_slot,
         bottom,
+        fix_slot,
         summary.widget,
         spacing=8,
         margins=14,
@@ -338,9 +345,10 @@ def make_practice(practice_setup):
     widget = box(column(practice_setup.header.widget, body, spacing=0))
     update_controls = update_audio = None
     shown = None
+    editing = False
 
     def show(practice_view):
-        nonlocal update_controls, update_audio, shown
+        nonlocal update_controls, update_audio, shown, editing
         chart.show(practice_view.chart_data)
         kit.show(practice_view.kit)
         controls, update_controls, update_audio = control_bar(practice_setup, practice_view)
@@ -349,6 +357,10 @@ def make_practice(practice_setup):
             old.hide()
             old.deleteLater()
         controls_slot.addWidget(controls)
+        clear(fix_slot)
+        editing = practice_view.fix_widget is not None
+        if editing:
+            fix_slot.addWidget(practice_view.fix_widget)
         shown = None
 
     def update(practice_live):
@@ -369,7 +381,7 @@ def make_practice(practice_setup):
             count.setFixedSize(150, 130)
             count.move((chart.widget.width() - 150) // 2, (chart.widget.height() - 130) // 2)
         finished = practice_live.phase == "finished"
-        bottom.setVisible(not finished)
+        bottom.setVisible(not finished and not editing)
         if not finished:
             summary.hide()
         shown = practice_live

@@ -1,21 +1,35 @@
 from dataclasses import replace
 from datetime import date, datetime
 
+from src.chart.derive import add_fix, undo_fix
 from src.chart.drums import DRUM_BY_NAME
 from src.chart.model import BarRange
 from src.chart.timing import bar_at, beats
 from src.context import PracticeRoute, Route
 from src.judging.model import STRICTNESS
 from src.judging.score import BarInput, accuracy, bar_scores, summarise
-from src.pages.common import ExportedPlaying, export_playing, page_header
+from src.pages.chart_editing import Draft, fix_rows
+from src.pages.common import (
+    ExportedPlaying,
+    PlayRequest,
+    chart_data_for,
+    export_playing,
+    page_header,
+    player_for,
+)
 from src.session import practice
 from src.session.model import CountBeat, PracticeOptions, RecordRequest
 from src.session.plan import place_at
-from src.session.player import PlayerSetup, open_player
 from src.stats.bests import best_by_tempo, is_new_best
 from src.store import history, songs, users
 from src.store.model import PracticeDay, RunQuery, SongPreference
-from src.ui.chart_view import ChartData, ChartMarks, ExtraMark, Shadow
+from src.ui.chart_fixes import (
+    FixPanelSetup,
+    NoteMenuRequest,
+    fix_list,
+    note_menu,
+)
+from src.ui.chart_view import ChartMarks, ExtraMark, Shadow
 from src.ui.kit_view import KitData
 from src.ui.practice import (
     PracticeLive,
@@ -108,37 +122,31 @@ def open_page(context, practice_route):
         day = PracticeDay(date.today().isoformat(), seconds)
         history.add_practice_time(database, profile.user(), day)
 
-    player = open_player(
-        PlayerSetup(
-            engine=devices.engine,
-            worker=devices.worker,
-            loaded_song=loaded,
-            practice_options=options(),
-            render=context.plugs.backings[details.backing_kind],
-            drum_pcm=devices.drum_pcm,
-            click_pcm=devices.click_pcm,
-            audio_settings=profile.audio,
-            calibration=devices.calibration,
-            level_of=devices.level_of,
-            save_run=save_run,
-            save_time=save_time,
-            lost_device=lambda: None,
+    player = player_for(context, PlayRequest(loaded, options(), save_run, save_time))
+
+    def reopen(editing):
+        loop = player.state().practice.loop
+        context.go(Route("practice", PracticeRoute(song_id, loop=loop, editing=editing)))
+
+    def save_recipe(recipe):
+        songs.save_details(context.places.library, replace(details, recipe=recipe))
+        reopen(True)
+
+    def fix_widget():
+        if not practice_route.editing:
+            return None
+        draft = Draft(details, loaded.source, chart, None)
+        panel_setup = FixPanelSetup(
+            lambda fix: save_recipe(undo_fix(details.recipe, fix)),
+            lambda: save_recipe(replace(details.recipe, fixes=[])),
         )
-    )
+        return fix_list(panel_setup, list(fix_rows(draft)))
 
     def practice_view():
         preferences = profile.preferences()
         drums = {note.drum for note in chart.notes}
-        chart_data = ChartData(
-            chart=chart,
-            line_shapes=context.plugs.notations[preferences.notation_style],
-            style=preferences.notation_style,
-            bars_per_line=preferences.bars_per_line,
-            notation_scale=preferences.notation_scale,
-            show_sticking=preferences.show_sticking,
-        )
         return PracticeView(
-            chart_data=chart_data,
+            chart_data=chart_data_for(context, chart),
             sections=chart.sections,
             bar_count=len(chart.bars),
             kit=KitData(drums, devices.mapping().keys),
@@ -147,6 +155,7 @@ def open_page(context, practice_route):
             song_bpm=chart.bpm,
             bpm_limits=practice.tempo_limits(chart),
             backing_label=BACKING_LABELS[details.backing_kind],
+            fix_widget=fix_widget(),
         )
 
     def marks(player_state):
@@ -428,6 +437,13 @@ def open_page(context, practice_route):
 
     def note_clicked(note_id):
         note = next(n for n in chart.notes if n.id == note_id)
+        if practice_route.editing and player.state().practice.phase not in RUNNING:
+
+            def fixed(fix):
+                save_recipe(add_fix(details.recipe, fix))
+
+            note_menu(NoteMenuRequest(screen.widget, note, fixed))
+            return
         clicked_bar(bar_at(chart.bars, note.tick + 24).index)
 
     header = page_header(
@@ -454,6 +470,7 @@ def open_page(context, practice_route):
         on_mode=set_mode,
         on_strictness=lambda strictness: set_preference(strictness=strictness),
         on_trainer=open_trainer,
+        on_edit=lambda: reopen(not practice_route.editing),
     )
     screen = make_practice(practice_setup)
     screen.show(practice_view())
