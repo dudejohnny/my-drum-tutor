@@ -33,6 +33,7 @@ addopts = "--import-mode=importlib"
 [tool.ruff]
 line-length = 96
 target-version = "py313"
+extend-exclude = ["product-requirements"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
