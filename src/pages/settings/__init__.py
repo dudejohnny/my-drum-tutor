@@ -1,5 +1,13 @@
 from src.context import Route
-from src.pages.settings import about, audio, display, input_mapping, shortcuts
+from src.pages.settings import (
+    about,
+    audio,
+    display,
+    input_mapping,
+    library,
+    shortcuts,
+    users,
+)
 from src.ui.settings.frame import FrameSetup, settings_frame
 from src.ui.widgets import Screen
 
@@ -7,6 +15,8 @@ PAGES = {
     "input": input_mapping.open_page,
     "audio": audio.open_page,
     "display": display.open_page,
+    "users": users.open_page,
+    "library": library.open_page,
     "shortcuts": shortcuts.open_page,
     "about": about.open_page,
 }
@@ -14,6 +24,8 @@ TITLES = {
     "input": "Input & mapping",
     "audio": "Audio output",
     "display": "Display",
+    "users": "Users",
+    "library": "Library & data",
     "shortcuts": "Shortcuts",
     "about": "About",
 }

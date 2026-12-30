@@ -52,3 +52,12 @@ def ask_text(text_request):
         text=text_request.value,
     )
     return text.strip() if accepted and text.strip() else None
+
+
+def inform(confirm_request):
+    box = QMessageBox(confirm_request.parent)
+    box.setWindowTitle(confirm_request.title)
+    box.setText(confirm_request.title)
+    box.setInformativeText(confirm_request.text)
+    box.addButton(confirm_request.action, QMessageBox.ButtonRole.AcceptRole)
+    box.exec()
