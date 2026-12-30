@@ -417,6 +417,7 @@ def make_chart_view(chart_view_setup):
     widget.paintEvent = paint
     widget.mousePressEvent = clicked
     widget.wheelEvent = wheel
-    return ChartView(
+    widget.chart_view = ChartView(
         widget, show, mark, lambda: renders, lambda: view_rows()[0], bar_point, note_point
     )
+    return widget.chart_view

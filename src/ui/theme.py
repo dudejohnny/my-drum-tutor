@@ -97,7 +97,13 @@ def style_sheet(theme_request):
     )
     return f"""
 QWidget {{ background: {theme.window}; color: {theme.text}; font-size: {px(1)}; }}
-QWidget#bare, QLabel, QCheckBox, QScrollArea > QWidget > QWidget {{ background: transparent; }}
+QWidget#bare, QLabel, QCheckBox, QSlider, QScrollArea > QWidget > QWidget {{
+    background: transparent; }}
+QCheckBox::indicator {{ width: {px(1)}; height: {px(1)}; background: {theme.raised};
+    border: 1px solid {theme.staff}; border-radius: {px(0.25)}; }}
+QCheckBox::indicator:checked {{ background: {theme.accent}; border-color: {theme.accent}; }}
+QLabel#count {{ background: {theme.panel}; border: 2px solid {theme.accent};
+    color: {theme.note}; border-radius: {px(1.2)}; font-size: {px(6)}; font-weight: 800; }}
 QFrame#card {{ background: {theme.panel}; border: 1px solid {theme.line};
     border-radius: {px(0.9)}; }}
 QFrame#header, QFrame#sidebar {{ background: {theme.panel}; border: none; }}
@@ -135,8 +141,8 @@ QPushButton#link {{ background: transparent; border: none; color: {theme.accent}
 QPushButton#chip {{ border-radius: {px(1.1)}; }}
 QPushButton#segment {{ border-radius: {px(0.5)}; border-color: transparent; }}
 QPushButton#key {{ min-width: {px(3)}; }}
-QPushButton#round {{ border-radius: {px(1.9)}; min-width: {px(2.4)}; min-height: {px(2.4)};
-    padding: {px(0.5)}; font-size: {px(1.4)}; }}
+QPushButton#round {{ border-radius: {px(1.8)}; min-width: {px(3.5)}; max-width: {px(3.5)};
+    min-height: {px(3.5)}; max-height: {px(3.5)}; padding: 0; font-size: {px(1.4)}; }}
 QPushButton#pad {{ padding: {px(0.55)} {px(0.4)}; }}
 QPushButton#lit {{ background: {theme.accent}; color: white; padding: {px(0.55)} {px(0.4)};
     border-color: {theme.accent}; }}

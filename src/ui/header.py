@@ -1,9 +1,10 @@
 from dataclasses import make_dataclass
 
 from PySide6.QtCore import QPoint
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMenu
 
-from src.ui.widgets import box, button, label, row
+from src.ui.widgets import AvatarRequest, avatar, box, button, label, row
 
 HeaderSetup = make_dataclass(
     "HeaderSetup",
@@ -37,7 +38,8 @@ def user_button(on_switch):
         nonlocal view
         view = user_view
         widget.setText(f"{view.current.name}  ▾")
-        widget.setStyleSheet(f"border-left: 6px solid {view.current.color};")
+        request = AvatarRequest(view.current.name, view.current.color, 18)
+        widget.setIcon(QIcon(avatar(request)))
 
     widget.clicked.connect(lambda checked=False: open_menu())
     return widget, show

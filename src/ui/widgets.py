@@ -1,9 +1,8 @@
 from dataclasses import make_dataclass
 
 from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QPainter
+from PySide6.QtGui import QColor, QPainter, QPixmap
 from PySide6.QtWidgets import (
-    QAbstractButton,
     QButtonGroup,
     QComboBox,
     QFrame,
@@ -32,6 +31,9 @@ Screen = make_dataclass(
     slots=True,
 )
 Choice = make_dataclass("Choice", ["value", "label"], frozen=True, slots=True)
+AvatarRequest = make_dataclass(
+    "AvatarRequest", ["name", "color", "size"], frozen=True, slots=True
+)
 SegmentSetup = make_dataclass(
     "SegmentSetup", ["choices", "current", "on_change"], frozen=True, slots=True
 )
@@ -161,7 +163,7 @@ def segmented(segment_setup):
 
 def toggle(toggle_setup):
     theme = toggle_setup.theme
-    widget = QAbstractButton()
+    widget = QPushButton()
     widget.setCheckable(True)
     widget.setChecked(toggle_setup.on)
     widget.setFocusPolicy(NO_FOCUS)
@@ -220,6 +222,26 @@ def line_edit(text, on_done, *, placeholder=""):
     widget.setPlaceholderText(placeholder)
     widget.editingFinished.connect(lambda: on_done(widget.text()))
     return widget
+
+
+def avatar(avatar_request):
+    size = avatar_request.size
+    pixmap = QPixmap(size * 2, size * 2)
+    pixmap.setDevicePixelRatio(2)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    with QPainter(pixmap) as painter:
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(avatar_request.color))
+        painter.drawEllipse(QRectF(0, 0, size, size))
+        font = painter.font()
+        font.setPixelSize(int(size * 0.55))
+        font.setBold(True)
+        painter.setFont(font)
+        painter.setPen(QColor("white"))
+        letter = avatar_request.name[:1].upper()
+        painter.drawText(QRectF(0, 0, size, size), Qt.AlignmentFlag.AlignCenter, letter)
+    return pixmap
 
 
 def stars(count, theme, *, size=14):
