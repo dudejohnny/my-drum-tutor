@@ -10,7 +10,13 @@ from src.ui.header import DeviceView, HeaderSetup, UserView, make_header
 
 PlayRequest = make_dataclass(
     "PlayRequest",
-    ["loaded_song", "practice_options", "save_run", "save_time"],
+    [
+        "loaded_song",
+        "practice_options",
+        "save_run",
+        "save_time",
+        ("audio_settings", object, None),
+    ],
     frozen=True,
     slots=True,
 )
@@ -94,7 +100,7 @@ def player_for(context, play_request):
             render=context.plugs.backings[loaded.details.backing_kind],
             drum_pcm=devices.drum_pcm,
             click_pcm=devices.click_pcm,
-            audio_settings=context.profile.audio,
+            audio_settings=play_request.audio_settings or context.profile.audio,
             calibration=devices.calibration,
             level_of=devices.level_of,
             save_run=play_request.save_run,

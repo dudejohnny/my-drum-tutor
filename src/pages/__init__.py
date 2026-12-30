@@ -1,4 +1,5 @@
 from src.pages import (
+    align,
     catalog,
     import_preview,
     practice,
@@ -14,4 +15,5 @@ PAGES = {
     "trainer": trainer.open_page,
     "drop": import_preview.open_page,
     "editor": song_editor.open_page,
+    "align": align.open_page,
 }
