@@ -8,7 +8,7 @@ from src.pages.settings import (
     shortcuts,
     users,
 )
-from src.ui.settings.frame import FrameSetup, settings_frame
+from src.ui.settings.frame import FrameSetup, PageLink, settings_frame
 from src.ui.widgets import Screen
 
 PAGES = {
@@ -36,7 +36,7 @@ def open_page(context, name):
     page = PAGES[name](context, lambda: context.go(Route("settings", name)))
     widget = settings_frame(
         FrameSetup(
-            pages=list(TITLES.items()),
+            pages=[PageLink(key, title) for key, title in TITLES.items()],
             current=name,
             title=TITLES[name],
             subtitle=page.subtitle,

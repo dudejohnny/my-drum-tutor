@@ -29,7 +29,8 @@ DisplaySetup = make_dataclass(
 THEMES = [Choice("dark", "Dark"), Choice("light", "Light"), Choice("system", "Follow system")]
 STYLES = [Choice("full", "Full notation"), Choice("heads", "Heads only")]
 BARS = [Choice(n, str(n)) for n in range(1, 9)]
-SIZES = [[1280, 800], [1440, 900], [1920, 1080]]
+WindowSize = make_dataclass("WindowSize", ["width", "height"], frozen=True, slots=True)
+SIZES = [WindowSize(1280, 800), WindowSize(1440, 900), WindowSize(1920, 1080)]
 
 
 def scale_row(display_setup, title, name, value, *, low, high):

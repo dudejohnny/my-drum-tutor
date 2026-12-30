@@ -11,12 +11,15 @@ FrameSetup = make_dataclass(
     kw_only=True,
 )
 
+PageLink = make_dataclass("PageLink", ["name", "title"], frozen=True, slots=True)
+
 SIDE_WIDTH = 220
 
 
 def settings_frame(frame_setup):
     links = []
-    for name, title in frame_setup.pages:
+    for page_link in frame_setup.pages:
+        name, title = page_link.name, page_link.title
         link = button(
             title.replace("&", "&&"), partial(frame_setup.on_page, name), role="segment"
         )
