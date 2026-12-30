@@ -92,6 +92,7 @@ def pad_center(widget, pad):
 def make_kit_picture(picture_setup):
     theme = picture_setup.theme
     widget = QWidget()
+    widget.setObjectName("bare")
     widget.setMinimumSize(280, 260)
     widget.setCursor(Qt.CursorShape.PointingHandCursor)
     lit = {}

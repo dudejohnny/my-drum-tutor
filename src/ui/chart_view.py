@@ -132,6 +132,7 @@ def extra_shapes(chart_line, extra_mark, number):
 def make_chart_view(chart_view_setup):
     theme = chart_view_setup.theme
     widget = QWidget()
+    widget.setObjectName("bare")
     widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
     widget.setMinimumHeight(int(ROW_UNITS * UNIT))
     data = None

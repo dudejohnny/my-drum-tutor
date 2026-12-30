@@ -115,9 +115,11 @@ def card(*items, spacing=8, margins=16):
 def clear(layout):
     while layout.count():
         item = layout.takeAt(0)
-        if item.widget():
-            item.widget().setParent(None)
-            item.widget().deleteLater()
+        widget = item.widget()
+        if widget:
+            widget.hide()
+            widget.setParent(None)
+            widget.deleteLater()
         elif item.layout():
             clear(item.layout())
 

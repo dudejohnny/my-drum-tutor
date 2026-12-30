@@ -23,6 +23,7 @@ SongMap = make_dataclass("SongMap", ["widget", "show"], frozen=True, slots=True)
 
 def make_song_map(theme):
     widget = QWidget()
+    widget.setObjectName("bare")
     widget.setFixedHeight(30)
     data = None
 

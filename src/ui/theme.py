@@ -100,9 +100,7 @@ QWidget {{ background: {theme.window}; color: {theme.text}; font-size: {px(1)}; 
 QWidget#bare, QLabel, QCheckBox, QScrollArea > QWidget > QWidget {{ background: transparent; }}
 QFrame#card {{ background: {theme.panel}; border: 1px solid {theme.line};
     border-radius: {px(0.9)}; }}
-QFrame#card QWidget {{ background: transparent; }}
 QFrame#header, QFrame#sidebar {{ background: {theme.panel}; border: none; }}
-QFrame#header QWidget, QFrame#sidebar QWidget {{ background: transparent; }}
 QFrame#rule {{ background: {theme.line}; border: none; }}
 QLabel#title {{ font-size: {px(1.85)}; font-weight: 700; }}
 QLabel#heading {{ font-size: {px(1.25)}; font-weight: 700; }}

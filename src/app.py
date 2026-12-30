@@ -2,9 +2,10 @@ import sys
 from dataclasses import make_dataclass
 
 from PySide6.QtCore import Qt, QTimer
+from PySide6.QtGui import QFontDatabase
 from PySide6.QtWidgets import QApplication
 
-from src.context import Context, Route
+from src.context import Context, Memory, Route
 from src.devices import DeviceSetup, open_devices
 from src.pages import PAGES
 from src.profile import open_profile
@@ -120,6 +121,7 @@ def open_app(app_setup):
         go=go,
         route=lambda: route,
         refresh=refresh,
+        memory=Memory(),
     )
     poll_timer = QTimer(shell.window)
     poll_timer.setInterval(POLL_MILLISECONDS)
@@ -152,4 +154,5 @@ def application():
     created = QApplication(sys.argv[:1])
     created.setApplicationName("My Drum Tutor")
     created.setStyle("Fusion")
+    created.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.GeneralFont))
     return created

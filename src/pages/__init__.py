@@ -1,3 +1,3 @@
-from src.pages import home
+from src.pages import catalog
 
-PAGES = {"catalog": home.open_page}
+PAGES = {"catalog": catalog.open_page}
