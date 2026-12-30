@@ -150,7 +150,7 @@ frames are offscreen; the callback figures are on the default output with every 
 | What | Result | Target |
 | --- | --- | --- |
 | First start, writing the built-in pieces | 1.17 s | under 3 s |
-| Cold process start to 10 frames (`--smoke`, later starts) | 1.1 to 1.8 s | under 3 s |
+| Cold process start on a new library to 10 frames (`--smoke`, 3 runs) | 1.1 to 1.8 s | under 3 s |
 | Open the longest song | 0.08 s | under 1 s |
 | Import preview of a MIDI file | 0.06 s | under 2 s |
 | Work per frame while playing, 1440x900: typical, 99th, worst | 2.8, 9.4, 12.7 ms | under 16.7 ms |

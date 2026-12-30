@@ -61,7 +61,10 @@ def make_display(display_setup):
 
     def show(preferences):
         clear(layout)
-        sizes = [button(f"{w} × {h}", partial(display_setup.on_size, w, h)) for w, h in SIZES]
+        sizes = [
+            button(f"{size.width} × {size.height}", partial(display_setup.on_size, size))
+            for size in SIZES
+        ]
         sizes.append(button("Full screen", display_setup.on_full_screen))
         sticking = toggle(
             ToggleSetup(

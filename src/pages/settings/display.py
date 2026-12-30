@@ -21,9 +21,9 @@ def open_page(context, reload):
         profile.save_preferences(replace(profile.preferences(), **{name: value}))
         context.refresh()
 
-    def size(width, height):
+    def size(window_size):
         window.showNormal()
-        window.resize(width, height)
+        window.resize(window_size.width, window_size.height)
 
     def reset():
         defaults = Preferences()
