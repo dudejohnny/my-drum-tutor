@@ -63,7 +63,7 @@ def controls_card(free_setup_ui, controls_view):
     theme = free_setup_ui.theme
     idle = not controls_view.playing
     play = button("■" if controls_view.playing else "▶", free_setup_ui.on_play, role="round")
-    low, high = controls_view.bpm_limits
+    low, high = controls_view.bpm_limits.low, controls_view.bpm_limits.high
     tempo = slider(SliderSetup(low, high, controls_view.bpm, free_setup_ui.on_tempo))
     tempo.setTracking(False)
     less = button("−", partial(free_setup_ui.on_tempo, controls_view.bpm - 1), role="pad")

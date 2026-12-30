@@ -118,6 +118,7 @@ Tracker = make_dataclass(
 )
 ShotInput = make_dataclass("ShotInput", ["cues", "frame_of", "sounds"], frozen=True, slots=True)
 Sounds = make_dataclass("Sounds", ["drum_pcm", "click_pcm", "rate"], frozen=True, slots=True)
+RenderKey = make_dataclass("RenderKey", ["song_id", "bpm", "rate"], frozen=True, slots=True)
 
 LEVEL_VELOCITY = {"ghost": 35, "normal": 85, "accent": 120}
 SETTLE_MARGIN = 0.03
@@ -204,7 +205,7 @@ def open_player(player_setup):
     problem = None
 
     def key_of(bpm):
-        return details.id, bpm, engine.rate()
+        return RenderKey(details.id, bpm, engine.rate())
 
     def song_length():
         return bar_end(loaded.chart.bars[-1])
@@ -233,7 +234,7 @@ def open_player(player_setup):
     def collect_renders():
         nonlocal requested, problem
         for result in player_setup.worker.results():
-            if result.kind != "backing" or result.id[0] != details.id:
+            if result.kind != "backing" or result.id.song_id != details.id:
                 continue
             problem = result.value.problem
             renders[result.id] = result.value.value

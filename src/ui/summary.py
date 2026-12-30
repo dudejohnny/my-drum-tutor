@@ -5,7 +5,17 @@ from PySide6.QtGui import QPainter
 
 from src.ui.painter import rounded
 from src.ui.plots import plot_widget
-from src.ui.widgets import box, button, clear, column, label, primary, row, stars
+from src.ui.widgets import (
+    box,
+    button,
+    clear,
+    column,
+    keys_text,
+    label,
+    primary,
+    row,
+    stars,
+)
 
 SummarySetup = make_dataclass(
     "SummarySetup",
@@ -127,7 +137,7 @@ def make_summary_bar(summary_setup):
         )
         loop.setEnabled(weakest is not None)
         actions = column(
-            row(button("Retry  (Ctrl+R)", summary_setup.on_retry), results),
+            row(button(keys_text("Retry  (Ctrl+R)"), summary_setup.on_retry), results),
             row(loop, button("Save my playing (MIDI)", summary_setup.on_export)),
         )
         layout.addLayout(left)

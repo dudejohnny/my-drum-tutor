@@ -1,10 +1,12 @@
 import json
-from dataclasses import asdict, fields, replace
+from dataclasses import asdict, fields, make_dataclass, replace
 
 from src.judging.model import Grade, Hit, Target
 from src.judging.score import Counts, Summary
 from src.store.codec import decode
 from src.store.model import FreeSession, PracticeDay, RunRecord
+
+Where = make_dataclass("Where", ["clause", "values"], frozen=True, slots=True)
 
 RUN_COLUMNS = [field.name for field in fields(RunRecord) if field.name != "id"]
 SESSION_COLUMNS = [field.name for field in fields(FreeSession) if field.name != "id"]
@@ -51,12 +53,14 @@ def where(run_query):
     ]
     used = [(clause, value) for clause, value in wanted if value is not None]
     clause = " AND ".join(clause for clause, _ in used)
-    return (f"WHERE {clause}" if clause else ""), [value for _, value in used]
+    return Where(f"WHERE {clause}" if clause else "", [value for _, value in used])
 
 
 def runs(database, run_query):
-    clause, values = where(run_query)
-    rows = database.execute(f"SELECT * FROM runs {clause} ORDER BY started_at, id", values)
+    found = where(run_query)
+    rows = database.execute(
+        f"SELECT * FROM runs {found.clause} ORDER BY started_at, id", found.values
+    )
     return [run_from(row) for row in rows]
 
 

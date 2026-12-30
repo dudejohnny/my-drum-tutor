@@ -31,6 +31,7 @@ SMPTE = "This file uses SMPTE timing, which is not supported."
 TOO_LONG = f"This file is longer than {MAX_BARS} bars."
 
 Event = make_dataclass("Event", ["track", "tick", "message"], frozen=True, slots=True)
+Tempo = make_dataclass("Tempo", ["bpm", "warnings"], frozen=True, slots=True)
 Sounded = make_dataclass(
     "Sounded",
     ["track", "channel", "tick", "end", "pitch", "velocity", "program"],
@@ -171,14 +172,14 @@ def make_sections(events, bars, ticks_per_beat):
 def tempo_of(events, ticks_per_beat, bars):
     tempos = [e for e in events if e.message.type == "set_tempo"]
     if not tempos:
-        return 120.0, []
+        return Tempo(120.0, [])
     bpm = round(mido.tempo2bpm(tempos[0].message.tempo), 2)
     for event in tempos[1:]:
         if event.message.tempo != tempos[0].message.tempo:
             number = bar_at(bars, rescale(event.tick, ticks_per_beat)).index + 1
             warning = f"The tempo changes at bar {number}. This song may not play correctly."
-            return bpm, [warning]
-    return bpm, []
+            return Tempo(bpm, [warning])
+    return Tempo(bpm, [])
 
 
 def drum_notes(chosen, ticks_per_beat):
@@ -236,7 +237,7 @@ def read_midi(read_request):
         if bar.index >= MAX_BARS:
             return Outcome(None, TOO_LONG)
         bars.append(bar)
-    bpm, warnings = tempo_of(events, ticks_per_beat, bars)
+    tempo = tempo_of(events, ticks_per_beat, bars)
     backing = [
         BackingNote(
             rescale(n.tick, ticks_per_beat),
@@ -257,7 +258,7 @@ def read_midi(read_request):
     ]
     source = Source(
         title=title_of(events),
-        bpm=bpm,
+        bpm=tempo.bpm,
         bars=bars,
         raw_notes=drum_notes(chosen, ticks_per_beat),
         backing_notes=backing,
@@ -265,6 +266,6 @@ def read_midi(read_request):
         parts=parts,
         part=part,
         stickings=list(stickings_in(events, part.track)) if part else [],
-        warnings=warnings,
+        warnings=tempo.warnings,
     )
     return Outcome(source, None if part else NO_DRUMS)

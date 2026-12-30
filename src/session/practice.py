@@ -16,6 +16,7 @@ from src.session.model import (
     SavePracticeTime,
     SaveRun,
     StartEngine,
+    TempoLimits,
     TimelineInput,
 )
 from src.session.plan import (
@@ -43,14 +44,14 @@ def new_practice(practice_options):
 
 
 def tempo_limits(chart):
-    return round(chart.bpm * SPEED_MIN), round(chart.bpm * SPEED_MAX)
+    return TempoLimits(round(chart.bpm * SPEED_MIN), round(chart.bpm * SPEED_MAX))
 
 
 def clamped_bpm(chart, bpm):
     if bpm == chart.bpm:
         return chart.bpm
-    low, high = tempo_limits(chart)
-    return min(max(bpm, low), high)
+    limits = tempo_limits(chart)
+    return min(max(bpm, limits.low), limits.high)
 
 
 def whole_range(practice):

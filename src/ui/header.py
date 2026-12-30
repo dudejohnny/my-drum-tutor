@@ -4,7 +4,7 @@ from PySide6.QtCore import QPoint
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMenu
 
-from src.ui.widgets import AvatarRequest, avatar, box, button, label, row
+from src.ui.widgets import AvatarRequest, avatar, box, button, keys_text, label, row
 
 HeaderSetup = make_dataclass(
     "HeaderSetup",
@@ -20,6 +20,7 @@ Header = make_dataclass(
     frozen=True,
     slots=True,
 )
+UserButton = make_dataclass("UserButton", ["widget", "show"], frozen=True, slots=True)
 
 
 def user_button(on_switch):
@@ -42,7 +43,7 @@ def user_button(on_switch):
         widget.setIcon(QIcon(avatar(request)))
 
     widget.clicked.connect(lambda checked=False: open_menu())
-    return widget, show
+    return UserButton(widget, show)
 
 
 def make_header(header_setup):
@@ -52,10 +53,14 @@ def make_header(header_setup):
     subtitle = label(header_setup.subtitle, role="dim")
     best = label("", role="pill")
     device = label("", role="pill")
-    user, show_user = user_button(header_setup.on_switch)
-    settings = button("⚙", header_setup.on_settings, role="flat", tip="Settings (Ctrl+,)")
+    user = user_button(header_setup.on_switch)
+    settings = button(
+        "⚙", header_setup.on_settings, role="flat", tip=keys_text("Settings (Ctrl+,)")
+    )
     widget = box(
-        row(back, 16, title, 8, subtitle, None, best, user, device, settings, margins=10),
+        row(
+            back, 16, title, 8, subtitle, None, best, user.widget, device, settings, margins=10
+        ),
         role="header",
     )
     best.hide()
@@ -68,4 +73,4 @@ def make_header(header_setup):
         best.setText(text)
         best.setVisible(bool(text))
 
-    return Header(widget, show_user, show_device, show_best, subtitle.setText)
+    return Header(widget, user.show, show_device, show_best, subtitle.setText)

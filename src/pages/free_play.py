@@ -6,6 +6,7 @@ from src.judging.model import STRICTNESS
 from src.judging.score import drum_scores, offset_histogram
 from src.pages.common import page_header
 from src.session import free_play
+from src.session.model import TempoLimits
 from src.session.player import FreePlayerSetup, open_free_player
 from src.store import history
 from src.store.model import FreeSession, PracticeDay
@@ -20,7 +21,7 @@ from src.ui.free_play import (
 from src.ui.practice import meter_data
 from src.ui.widgets import Screen, offset_text
 
-BPM_LIMITS = 30, 250
+BPM_LIMITS = TempoLimits(30, 250)
 LANES = ["hihat_closed", "snare", "kick"]
 
 
@@ -160,7 +161,7 @@ def open_page(context, argument):
             return
         meter = values.get("meter", meter)
         grid = values.get("grid", grid)
-        bpm = min(max(values.get("bpm", bpm), BPM_LIMITS[0]), BPM_LIMITS[1])
+        bpm = min(max(values.get("bpm", bpm), BPM_LIMITS.low), BPM_LIMITS.high)
         player.configure(setup())
         show()
 

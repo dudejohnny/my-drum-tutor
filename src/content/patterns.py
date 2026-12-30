@@ -24,6 +24,9 @@ Piece = make_dataclass(
     slots=True,
     kw_only=True,
 )
+Mark = make_dataclass("Mark", ["sign", "accented"], frozen=True, slots=True)
+BlockLine = make_dataclass("BlockLine", ["code", "text"], frozen=True, slots=True)
+HandMark = make_dataclass("HandMark", ["tick", "hand"], frozen=True, slots=True)
 Cell = make_dataclass(
     "Cell", ["drum", "tick", "length", "mark", "accented"], frozen=True, slots=True
 )
@@ -59,35 +62,41 @@ def cells_of(text):
         if mark == ">":
             accented = True
         else:
-            yield mark, accented
+            yield Mark(mark, accented)
             accented = False
 
 
 def block_lines(block):
     for line in block.strip().splitlines():
         code, _, text = line.strip().partition(" ")
-        yield code, text
+        yield BlockLine(code, text)
 
 
 def block_cells(block, bar):
-    for code, text in block_lines(block):
-        if code == HANDS:
+    for block_line in block_lines(block):
+        if block_line.code == HANDS:
             continue
-        marks = list(cells_of(text))
+        marks = list(cells_of(block_line.text))
         length = bar.length // len(marks)
-        for i, (mark, accented) in enumerate(marks):
-            if mark != "-":
-                yield Cell(CODES[code], bar.start + i * length, length, mark, accented)
+        for i, mark in enumerate(marks):
+            if mark.sign != "-":
+                yield Cell(
+                    CODES[block_line.code],
+                    bar.start + i * length,
+                    length,
+                    mark.sign,
+                    mark.accented,
+                )
 
 
 def hand_marks(block, bar):
-    for code, text in block_lines(block):
-        if code == HANDS:
-            marks = list(cells_of(text))
+    for block_line in block_lines(block):
+        if block_line.code == HANDS:
+            marks = list(cells_of(block_line.text))
             length = bar.length // len(marks)
-            for i, (mark, _) in enumerate(marks):
-                if mark != "-":
-                    yield bar.start + i * length, mark
+            for i, mark in enumerate(marks):
+                if mark.sign != "-":
+                    yield HandMark(bar.start + i * length, mark.sign)
 
 
 def velocity_of(cell):
@@ -144,7 +153,8 @@ def parse(piece):
     cells = defaultdict(list)
     hands = {}
     for bar, letter in zip(bars, piece.arrangement.replace(" ", ""), strict=True):
-        hands.update(hand_marks(piece.blocks[letter], bar))
+        found = hand_marks(piece.blocks[letter], bar)
+        hands |= {hand_mark.tick: hand_mark.hand for hand_mark in found}
         for cell in block_cells(piece.blocks[letter], bar):
             cells[cell.drum].append(cell)
     strokes = sorted(

@@ -43,7 +43,7 @@ NEEDED = [Choice(1, "1"), Choice(2, "2"), Choice(3, "3")]
 
 
 def tempo_field(trainer_ui, trainer_view, name, title):
-    low, high = trainer_view.bpm_limits
+    low, high = trainer_view.bpm_limits.low, trainer_view.bpm_limits.high
     value = round(getattr(trainer_view.form, name))
     spin = number(
         SliderSetup(

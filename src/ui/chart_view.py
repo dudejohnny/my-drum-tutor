@@ -63,6 +63,7 @@ ChartView = make_dataclass(
 LineKey = make_dataclass(
     "LineKey", ["states", "extras", "width", "height", "ratio"], frozen=True, slots=True
 )
+RowsView = make_dataclass("RowsView", ["first", "count", "current"], frozen=True, slots=True)
 CachedLine = make_dataclass("CachedLine", ["key", "pixmap"], frozen=True, slots=True)
 
 UNIT = 10.0
@@ -174,7 +175,7 @@ def make_chart_view(chart_view_setup):
         rows = rows_visible(widget.height() - 3, row_height())
         current = line_index(lines(), marks.playhead if marks.playhead is not None else 0)
         start = first_row_for(current, rows=rows, count=count)
-        return min(max(start + scroll, 0), max(0, count - rows)), rows, current
+        return RowsView(min(max(start + scroll, 0), max(0, count - rows)), rows, current)
 
     def row_top(row, rows):
         spare = max(0.0, widget.height() - rows * row_height())
@@ -330,7 +331,8 @@ def make_chart_view(chart_view_setup):
         with QPainter(widget) as painter:
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
             grouped = lines()
-            first, rows, current = view_rows()
+            rows_view = view_rows()
+            first, rows, current = rows_view.first, rows_view.count, rows_view.current
             for row, index in enumerate(range(first, min(first + rows, len(grouped)))):
                 top = row_top(row, rows)
                 made = chart_line(index, grouped)
@@ -357,7 +359,8 @@ def make_chart_view(chart_view_setup):
         if data is None:
             return
         grouped = lines()
-        first, rows, _ = view_rows()
+        rows_view = view_rows()
+        first, rows = rows_view.first, rows_view.count
         x, y = event.position().x(), event.position().y()
         row = max((r for r in range(rows) if row_top(r, rows) <= y), default=0)
         index = first + row
@@ -376,7 +379,8 @@ def make_chart_view(chart_view_setup):
         nonlocal scroll
         if data is None:
             return
-        first, rows, current = view_rows()
+        rows_view = view_rows()
+        first, rows = rows_view.first, rows_view.count
         step = -1 if event.angleDelta().y() > 0 else 1
         if 0 <= first + step <= max(0, len(lines()) - rows):
             scroll += step
@@ -399,7 +403,8 @@ def make_chart_view(chart_view_setup):
 
     def bar_point(bar_index):
         grouped = lines()
-        first, rows, _ = view_rows()
+        rows_view = view_rows()
+        first, rows = rows_view.first, rows_view.count
         for row, index in enumerate(range(first, min(first + rows, len(grouped)))):
             made = chart_line(index, grouped)
             for position, bar in enumerate(made.bars):
@@ -408,7 +413,8 @@ def make_chart_view(chart_view_setup):
                     return QPointF(x_of(middle), y_in(row_top(row, rows), -3.4))
 
     def note_point(note_id):
-        first, rows, _ = view_rows()
+        rows_view = view_rows()
+        first, rows = rows_view.first, rows_view.count
         for index, found in anchors.items():
             if note_id in found and first <= index < first + rows:
                 x, y = found[note_id]
@@ -418,6 +424,6 @@ def make_chart_view(chart_view_setup):
     widget.mousePressEvent = clicked
     widget.wheelEvent = wheel
     widget.chart_view = ChartView(
-        widget, show, mark, lambda: renders, lambda: view_rows()[0], bar_point, note_point
+        widget, show, mark, lambda: renders, lambda: view_rows().first, bar_point, note_point
     )
     return widget.chart_view

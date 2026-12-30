@@ -154,8 +154,8 @@ def time_signature(x, bar):
         yield text(x, row + 0.75, str(number), size=2.1, role="staff", anchor="middle")
 
 
-def meter(bar):
-    return bar.numerator, bar.denominator
+def same_meter(bar_1, bar_2):
+    return (bar_1.numerator, bar_1.denominator) == (bar_2.numerator, bar_2.denominator)
 
 
 def staff_shapes(chart_line):
@@ -172,7 +172,7 @@ def staff_shapes(chart_line):
         for section in chart_line.sections:
             if section.first_bar == bar.index:
                 yield text(x + 2.4, LABEL_Y, section.name, size=1.3, role="section")
-        if previous is None or meter(previous) != meter(bar):
+        if previous is None or not same_meter(previous, bar):
             at = 2.8 if position == 0 else x + PAD * 0.32
             yield from time_signature(at, bar)
         previous = bar

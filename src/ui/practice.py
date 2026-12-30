@@ -19,6 +19,7 @@ from src.ui.widgets import (
     clear,
     column,
     combo,
+    keys_text,
     label,
     number,
     primary,
@@ -106,6 +107,10 @@ PracticeScreen = make_dataclass(
     frozen=True,
     slots=True,
 )
+SwitchSetup = make_dataclass(
+    "SwitchSetup", ["title", "name", "on", "texts", "hint"], frozen=True, slots=True
+)
+Part = make_dataclass("Part", ["content", "update"], frozen=True, slots=True)
 
 RUNNING = {"count_in", "playing"}
 MODES = [Choice("play", "Play"), Choice("wait", "Wait"), Choice("listen", "Listen")]
@@ -122,7 +127,7 @@ def panel(title, *items):
 
 
 def tempo_panel(practice_setup, practice_view):
-    low, high = practice_view.bpm_limits
+    low, high = practice_view.bpm_limits.low, practice_view.bpm_limits.high
     song_bpm = practice_view.song_bpm
     value = label("", role="value")
     percent = label("", role="small")
@@ -133,7 +138,7 @@ def tempo_panel(practice_setup, practice_view):
     bar.setFixedWidth(150)
     down = button("−", lambda: practice_setup.on_tempo(spin.value() - 1))
     up = button("+", lambda: practice_setup.on_tempo(spin.value() + 1))
-    reset = button("100%", lambda: practice_setup.on_tempo(song_bpm), tip="Ctrl+0")
+    reset = button("100%", lambda: practice_setup.on_tempo(song_bpm), tip=keys_text("Ctrl+0"))
     controls = [down, spin, up, bar, reset]
     layout = panel(
         "TEMPO",
@@ -152,24 +157,20 @@ def tempo_panel(practice_setup, practice_view):
         for widget in controls:
             widget.setEnabled(practice_live.phase not in RUNNING)
 
-    return layout, update
+    return Part(layout, update)
 
 
-def switch_panel(practice_setup, title, name, on, texts, hint):
+def switch_panel(practice_setup, switch_setup):
+    on, texts = switch_setup.on, switch_setup.texts
     text = label(texts[0] if on else texts[1], role="bold")
 
     def changed(checked):
         text.setText(texts[0] if checked else texts[1])
-        practice_setup.on_audio(name, checked)
+        practice_setup.on_audio(switch_setup.name, checked)
 
     switch = toggle(ToggleSetup(practice_setup.theme, on, changed))
 
-    def update(checked):
-        switch.setChecked(checked)
-        text.setText(texts[0] if checked else texts[1])
-
-    layout = panel(title, row(switch, text), label(hint, role="small"))
-    return layout, update
+    return panel(switch_setup.title, row(switch, text), label(switch_setup.hint, role="small"))
 
 
 def control_bar(practice_setup, practice_view):
@@ -179,7 +180,7 @@ def control_bar(practice_setup, practice_view):
     play = primary("▶", practice_setup.on_play, tip="Play or stop (Space)")
     play.setObjectName("round")
     play.setCheckable(True)
-    tempo_layout, update_tempo = tempo_panel(practice_setup, practice_view)
+    tempo = tempo_panel(practice_setup, practice_view)
 
     loop_switch = toggle(ToggleSetup(theme, False, practice_setup.on_loop_toggle))
     loop_text = label("", role="bold")
@@ -189,49 +190,50 @@ def control_bar(practice_setup, practice_view):
     between.setChecked(preferences.loop_count_in)
     between.clicked.connect(practice_setup.on_loop_count_in)
 
-    metronome_layout, update_metronome = switch_panel(
-        practice_setup, "METRONOME", "metronome_on", audio.metronome_on, ["On", "Off"], ""
+    metronome = switch_panel(
+        practice_setup,
+        SwitchSetup("METRONOME", "metronome_on", audio.metronome_on, ["On", "Off"], ""),
     )
     dots = label("", role="small")
-    metronome_layout.insertWidget(2, dots)
-    drums_layout, update_drums = switch_panel(
+    metronome.insertWidget(2, dots)
+    drums = switch_panel(
         practice_setup,
-        "SONG DRUMS",
-        "song_drums_on",
-        audio.song_drums_on,
-        ["On", "Muted"],
-        "guide drums",
+        SwitchSetup(
+            "SONG DRUMS", "song_drums_on", audio.song_drums_on, ["On", "Muted"], "guide drums"
+        ),
     )
-    backing_layout, update_backing = switch_panel(
+    backing = switch_panel(
         practice_setup,
-        "BACKING",
-        "backing_on",
-        audio.backing_on,
-        ["On", "Off"],
-        practice_view.backing_label,
+        SwitchSetup(
+            "BACKING",
+            "backing_on",
+            audio.backing_on,
+            ["On", "Off"],
+            practice_view.backing_label,
+        ),
     )
     volume = slider(
         SliderSetup(0, 100, round(audio.buses.backing * 100), practice_setup.on_volume)
     )
     volume.setFixedWidth(90)
-    backing_layout.insertWidget(2, volume)
+    backing.insertWidget(2, volume)
 
     count_in = combo(SegmentSetup(COUNT_INS, preferences.count_in, practice_setup.on_count_in))
     modes = segmented(SegmentSetup(MODES, "play", practice_setup.on_mode))
     strictness = combo(
         SegmentSetup(STRICTNESS, preferences.strictness, practice_setup.on_strictness)
     )
-    trainer = button("Speed trainer…", practice_setup.on_trainer, tip="Ctrl+T")
+    trainer = button("Speed trainer…", practice_setup.on_trainer, tip=keys_text("Ctrl+T"))
     editing = practice_view.fix_widget is not None
     edit = button("Done editing" if editing else "Edit chart", practice_setup.on_edit)
 
     layout = row(
         row(restart, play, spacing=10),
-        tempo_layout,
+        tempo.content,
         panel("LOOP", row(loop_switch, loop_text), loop_hint, between),
-        metronome_layout,
-        drums_layout,
-        backing_layout,
+        metronome,
+        drums,
+        backing,
         panel("COUNT-IN", count_in, trainer),
         panel("MODE", modes, row(strictness, edit, None)),
         spacing=22,
@@ -242,7 +244,7 @@ def control_bar(practice_setup, practice_view):
         running = practice_live.phase in RUNNING
         play.setText("■" if running or practice_live.phase == "preparing" else "▶")
         play.setChecked(running)
-        update_tempo(practice_live)
+        tempo.update(practice_live)
         loop_switch.setChecked(practice_live.loop_on)
         loop_text.setText(practice_live.loop_text)
         beat = practice_live.beat
@@ -254,12 +256,7 @@ def control_bar(practice_setup, practice_view):
         for widget in [loop_switch, between, count_in, modes, strictness, trainer, edit]:
             widget.setEnabled(not running)
 
-    def update_audio(audio_settings):
-        update_metronome(audio_settings.metronome_on)
-        update_drums(audio_settings.song_drums_on)
-        update_backing(audio_settings.backing_on)
-
-    return box(layout, role="card"), update, update_audio
+    return Part(box(layout, role="card"), update)
 
 
 def stats_panel(theme):
@@ -309,7 +306,7 @@ def stats_panel(theme):
                 f"{trainer.successes} of {trainer.needed}{last_pass}{done}"
             )
 
-    return box(layout, role="card"), update
+    return Part(box(layout, role="card"), update)
 
 
 def make_practice(practice_setup):
@@ -324,8 +321,10 @@ def make_practice(practice_setup):
     count.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
     count.hide()
     kit = make_kit_row()
-    stats, update_stats = stats_panel(theme)
-    bottom = box(row(stats, box(column(kit.widget, None, margins=12), role="card"), spacing=10))
+    stats = stats_panel(theme)
+    bottom = box(
+        row(stats.content, box(column(kit.widget, None, margins=12), role="card"), spacing=10)
+    )
     bottom.layout().setStretch(1, 1)
     summary = make_summary_bar(practice_setup.summary_setup)
     controls_slot = column()
@@ -343,20 +342,20 @@ def make_practice(practice_setup):
     )
     body.setStretch(2, 1)
     widget = box(column(practice_setup.header.widget, body, spacing=0))
-    update_controls = update_audio = None
+    controls = None
     shown = None
     editing = False
 
     def show(practice_view):
-        nonlocal update_controls, update_audio, shown, editing
+        nonlocal controls, shown, editing
         chart.show(practice_view.chart_data)
         kit.show(practice_view.kit)
-        controls, update_controls, update_audio = control_bar(practice_setup, practice_view)
+        controls = control_bar(practice_setup, practice_view)
         while controls_slot.count():
             old = controls_slot.takeAt(0).widget()
             old.hide()
             old.deleteLater()
-        controls_slot.addWidget(controls)
+        controls_slot.addWidget(controls.content)
         clear(fix_slot)
         editing = practice_view.fix_widget is not None
         if editing:
@@ -373,8 +372,8 @@ def make_practice(practice_setup):
         if shown is None or any(
             getattr(shown, k) != getattr(practice_live, k) for k in controls_keys
         ):
-            update_controls(practice_live)
-        update_stats(practice_live)
+            controls.update(practice_live)
+        stats.update(practice_live)
         count.setVisible(practice_live.count is not None)
         if practice_live.count is not None:
             count.setText(str(practice_live.count))

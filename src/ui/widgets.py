@@ -1,3 +1,4 @@
+import sys
 from dataclasses import make_dataclass
 
 from PySide6.QtCore import QRectF, Qt
@@ -45,6 +46,10 @@ ToggleSetup = make_dataclass(
 )
 
 NO_FOCUS = Qt.FocusPolicy.NoFocus
+
+
+def keys_text(keys):
+    return keys.replace("Ctrl+", "Cmd+") if sys.platform == "darwin" else keys
 
 
 def label(text="", *, role="", wrap=False):

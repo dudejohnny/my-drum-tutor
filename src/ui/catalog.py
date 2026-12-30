@@ -339,9 +339,9 @@ def make_catalog(catalog_setup):
                 button(title, lambda name=name: catalog_setup.on_navigate(name), role="flat")
             )
         sidebar_layout.addStretch()
-        user, show_user = user_button(catalog_setup.on_switch_user)
-        show_user(view.user)
-        sidebar_layout.addWidget(user)
+        user = user_button(catalog_setup.on_switch_user)
+        user.show(view.user)
+        sidebar_layout.addWidget(user.widget)
         sidebar_layout.addWidget(rule())
         dot = theme.on_time if view.device.connected else theme.missed
         device = label(f'<span style="color:{dot}">●</span>  {view.device.name}', role="small")

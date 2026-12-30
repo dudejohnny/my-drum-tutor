@@ -2,12 +2,9 @@ from dataclasses import replace
 from datetime import date, datetime
 
 from src.chart.derive import add_fix, undo_fix
-from src.chart.drums import DRUM_BY_NAME
 from src.chart.model import BarRange
-from src.chart.timing import bar_at, beats
+from src.chart.timing import bar_at
 from src.context import PracticeRoute, Route
-from src.judging.model import STRICTNESS
-from src.judging.score import BarInput, accuracy, bar_scores, summarise
 from src.pages.chart_editing import Draft, fix_rows
 from src.pages.common import (
     ExportedPlaying,
@@ -17,10 +14,19 @@ from src.pages.common import (
     page_header,
     player_for,
 )
+from src.pages.practice_live import (
+    RUNNING,
+    SHADOW_SECONDS,
+    LiveInput,
+    SummaryInput,
+    WrongHit,
+    best_text,
+    live_view,
+    summary_view,
+)
 from src.session import practice
-from src.session.model import CountBeat, PracticeOptions, RecordRequest
-from src.session.plan import place_at
-from src.stats.bests import best_by_tempo, is_new_best
+from src.session.model import PracticeOptions, RecordRequest
+from src.stats.bests import is_new_best
 from src.store import history, songs, users
 from src.store.model import PracticeDay, RunQuery, SongPreference
 from src.ui.chart_fixes import (
@@ -29,45 +35,16 @@ from src.ui.chart_fixes import (
     fix_list,
     note_menu,
 )
-from src.ui.chart_view import ChartMarks, ExtraMark, Shadow
 from src.ui.kit_view import KitData
 from src.ui.practice import (
-    PracticeLive,
     PracticeSetup,
     PracticeView,
-    TrainerStatus,
     make_practice,
-    meter_data,
 )
-from src.ui.song_map import SongMapData
-from src.ui.summary import SummarySetup, SummaryView
-from src.ui.theme import color_of_score
-from src.ui.widgets import Screen, offset_text
+from src.ui.summary import SummarySetup
+from src.ui.widgets import Screen
 
-SHADOW_SECONDS = 1.0
-RUNNING = {"count_in", "playing"}
-STATE_WORDS = {"soft": "too soft", "loud": "too loud", "extra": "not in the chart"}
 BACKING_LABELS = {"midi": "MIDI tracks", "audio": "audio file", "none": "click only"}
-
-
-def best_text(run_records, strictness):
-    found = best_by_tempo(run_records, strictness)
-    if not found:
-        return ""
-    best = max(found, key=lambda t: (t.score, t.bpm))
-    return f"Best {best.score:.0f}% at {best.bpm:.0f} BPM"
-
-
-def last_text(last):
-    if last is None:
-        return "—"
-    name = DRUM_BY_NAME[last.drum].label
-    if last.state == "extra":
-        return f"{name} not in the chart"
-    if last.offset is None:
-        return f"{name} missed" if last.state == "missed" else f"{name} hit"
-    word = STATE_WORDS.get(last.state)
-    return f"{name} {offset_text(last.offset)}" + (f", {word}" if word else "")
 
 
 def open_page(context, practice_route):
@@ -88,7 +65,7 @@ def open_page(context, practice_route):
     saved_record = None
     new_best = False
     shown_extras = 0
-    shadows = []
+    wrong_hits = []
     finished_shown = False
 
     def options():
@@ -158,168 +135,37 @@ def open_page(context, practice_route):
             fix_widget=fix_widget(),
         )
 
-    def marks(player_state):
-        current = player_state.practice
-        judging, run_plan = current.judging, current.run_plan
-        states, extras, drawn = {}, [], []
-        if judging:
-            pass_index = player_state.place.pass_index
-            states = {
-                g.target.note_id: g.state
-                for g in judging.grades
-                if g.target.pass_index == pass_index and g.state != "waiting"
-            }
-            if run_plan.mode != "wait":
-                extras = [
-                    ExtraMark(place_at(run_plan, max(e.at, 0.0)).tick, e.drum)
-                    for e in judging.extras
-                    if e.pass_index == pass_index
-                ]
-            drawn = [
-                Shadow(tick, drum, 1 - age / SHADOW_SECONDS) for tick, drum, age in shadows
-            ]
-        loop = current.loop
-        label = ""
-        if loop:
-            label = "LOOP"
-            if current.phase in RUNNING:
-                label = f"LOOP · pass {player_state.place.pass_index + 1}"
-        return ChartMarks(
-            states=states,
-            extras=extras,
-            shadows=drawn,
-            playhead=None if current.phase == "finished" else player_state.place.tick,
-            loop=loop,
-            loop_label=label,
-            selected=first_bar,
-        )
-
-    def map_data(player_state, chart_marks):
-        current = player_state.practice
-        colors = {}
-        if current.judging:
-            bar_input = BarInput(current.judging, chart.notes, chart.bars)
-            colors = {
-                b.bar_index: color_of_score(theme, b.score) for b in bar_scores(bar_input)
-            }
-        tick = chart_marks.playhead
-        return SongMapData(
-            len(chart.bars),
-            chart.sections,
-            colors,
-            current.loop,
-            None if tick is None else bar_at(chart.bars, tick).index,
-        )
-
-    def beat_of(player_state):
-        tick = player_state.place.tick
-        starts = list(beats(bar_at(chart.bars, int(tick))))
-        return CountBeat(sum(start <= tick for start in starts), len(starts))
-
-    def status_text(current, problem):
-        if current.message or problem:
-            return current.message or problem
-        if current.phase == "paused":
-            return "Paused. Space resumes after a count-in."
-        if current.phase == "preparing":
-            return "Preparing the backing…"
-        if selecting:
-            return (
-                "Click the last bar of the loop."
-                if first_bar is not None
-                else ("Click the first bar of the loop.")
-            )
-        if current.passes and current.run_plan and current.run_plan.loops:
-            best = max(p.score for p in current.passes)
-            return f"Last pass {current.passes[-1].score:.0f}% · best pass {best:.0f}%"
-        return ""
-
-    def trainer_status(current):
-        state = current.trainer
-        if state is None:
-            return None
-        return TrainerStatus(
-            current.bpm,
-            state.step_index + 1,
-            len(state.tempos),
-            state.successes,
-            state.setup.needed,
-            state.last_score,
-            state.done,
-        )
-
-    def live(player_state):
-        current = player_state.practice
-        judging = current.judging
-        chart_marks = marks(player_state)
-        windows = STRICTNESS[current.options.strictness]
-        last = judging.last if judging else None
-        count = player_state.count_beat.number if player_state.count_beat else None
-        loop = current.loop
-        return PracticeLive(
-            phase=current.phase,
-            bpm=current.bpm,
-            mode=current.mode,
-            marks=chart_marks,
-            song_map=map_data(player_state, chart_marks),
-            loop_text=f"Bars {loop.first + 1} – {loop.last + 1}" if loop else "Off",
-            loop_on=loop is not None or selecting,
-            accuracy=accuracy(judging) if judging else None,
-            streak=judging.streak if judging else 0,
-            meter=meter_data(theme, last, windows),
-            last_text=last_text(last),
-            count=count,
-            beat=beat_of(player_state) if current.phase in RUNNING else None,
-            trainer=trainer_status(current),
-            status=status_text(current, player_state.problem),
-        )
-
-    def summary_view(current):
-        judging = current.judging
-        summary = summarise(judging)
-        scores = bar_scores(BarInput(judging, chart.notes, chart.bars))
-        worst = min(scores, key=lambda b: b.score, default=None)
-        saved = practice.saved_run(current)
-        mode = {"play": "RUN COMPLETE", "wait": "WAIT MODE", "listen": "LISTEN"}
-        climbed = current.trainer and current.trainer.done
-        title = "TRAINER COMPLETE" if climbed else mode[current.run_plan.mode]
-        heading = (
-            f"{title} · {current.bpm:.0f} BPM "
-            f"({current.bpm / chart.bpm:.0%}) · {current.options.strictness.title()}"
-        )
-        note = "" if saved else "Not saved to history."
-        return SummaryView(
-            heading,
-            summary,
-            saved and new_best,
-            current.bpm,
-            note,
-            worst.bar_index if worst and worst.score < 100 else None,
-            saved,
-        )
-
     def refresh(elapsed=0.0):
         nonlocal finished_shown
         player_state = player.state()
-        screen.update(live(player_state))
+        live_input = LiveInput(
+            theme=theme,
+            chart=chart,
+            player_state=player_state,
+            selecting=selecting,
+            first_bar=first_bar,
+            wrong_hits=wrong_hits,
+        )
+        screen.update(live_view(live_input))
         done = player_state.practice.phase == "finished"
         if done and not finished_shown:
-            screen.summary.show(summary_view(player_state.practice))
+            summary_input = SummaryInput(player_state.practice, new_best)
+            screen.summary.show(summary_view(summary_input))
         finished_shown = done
 
-    def age_shadows(player_state, elapsed):
-        nonlocal shadows, shown_extras
+    def age_wrong_hits(player_state, elapsed):
+        nonlocal wrong_hits, shown_extras
         judging = player_state.practice.judging
-        shadows = [
-            (tick, drum, age + elapsed)
-            for tick, drum, age in shadows
-            if age + elapsed < SHADOW_SECONDS
+        wrong_hits = [
+            replace(hit, age=hit.age + elapsed)
+            for hit in wrong_hits
+            if hit.age + elapsed < SHADOW_SECONDS
         ]
         if judging is None or player_state.practice.run_plan.mode != "wait":
             shown_extras = 0
             return
-        shadows += [
-            (player_state.place.tick, extra.drum, 0.0)
+        wrong_hits += [
+            WrongHit(player_state.place.tick, extra.drum, 0.0)
             for extra in judging.extras[shown_extras:]
         ]
         shown_extras = len(judging.extras)
@@ -329,7 +175,7 @@ def open_page(context, practice_route):
         for stroke in tick.strokes:
             source = stroke.source
             screen.hit(stroke.drum)
-        age_shadows(player.frame(tick.strokes, elapsed=tick.elapsed), tick.elapsed)
+        age_wrong_hits(player.frame(tick.strokes, elapsed=tick.elapsed), tick.elapsed)
         screen.frame(tick.elapsed)
         refresh()
 

@@ -14,6 +14,7 @@ KitPicture = make_dataclass(
 )
 PictureSetup = make_dataclass("PictureSetup", ["theme", "on_drum"], frozen=True, slots=True)
 Pad = make_dataclass("Pad", ["drum", "x", "y", "radius", "label"], frozen=True, slots=True)
+PadSpot = make_dataclass("PadSpot", ["center", "radius"], frozen=True, slots=True)
 
 LIT_SECONDS = 0.18
 PADS = [
@@ -86,7 +87,7 @@ def make_kit_row():
 def pad_center(widget, pad):
     size = min(widget.width(), widget.height())
     left = (widget.width() - size) / 2
-    return QPointF(left + pad.x * size, pad.y * size), pad.radius * size
+    return PadSpot(QPointF(left + pad.x * size, pad.y * size), pad.radius * size)
 
 
 def make_kit_picture(picture_setup):
@@ -101,7 +102,8 @@ def make_kit_picture(picture_setup):
         with QPainter(widget) as painter:
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
             for pad in PADS:
-                center, radius = pad_center(widget, pad)
+                spot = pad_center(widget, pad)
+                center, radius = spot.center, spot.radius
                 on = pad.drum in lit
                 painter.setPen(QPen(QColor(theme.line), 1.5))
                 painter.setBrush(QColor(theme.accent if on else theme.raised))
@@ -118,7 +120,8 @@ def make_kit_picture(picture_setup):
 
     def clicked(event):
         for pad in reversed(PADS):
-            center, radius = pad_center(widget, pad)
+            spot = pad_center(widget, pad)
+            center, radius = spot.center, spot.radius
             offset = event.position() - center
             if offset.x() ** 2 + offset.y() ** 2 <= radius**2:
                 picture_setup.on_drum(pad.drum)
@@ -136,7 +139,7 @@ def make_kit_picture(picture_setup):
         lit = remaining
 
     def point(drum):
-        return pad_center(widget, next(pad for pad in PADS if pad.drum == drum))[0]
+        return pad_center(widget, next(pad for pad in PADS if pad.drum == drum)).center
 
     widget.paintEvent = paint
     widget.mousePressEvent = clicked

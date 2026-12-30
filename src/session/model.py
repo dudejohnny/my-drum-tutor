@@ -60,6 +60,7 @@ Practice = make_dataclass(
     frozen=True,
     slots=True,
 )
+TempoLimits = make_dataclass("TempoLimits", ["low", "high"], frozen=True, slots=True)
 PassScore = make_dataclass("PassScore", ["pass_index", "score"], frozen=True, slots=True)
 FrameInput = make_dataclass(
     "FrameInput",

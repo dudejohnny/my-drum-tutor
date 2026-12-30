@@ -103,3 +103,13 @@ def test_no_docstrings_or_annotations():
             if isinstance(node, ast.AnnAssign) or getattr(node, "annotation", None):
                 found.append((path.name, "annotation", node.lineno))
     assert found == []
+
+
+def test_no_function_returns_or_yields_a_tuple():
+    found = [
+        (str(path.relative_to(SOURCE)), node.lineno)
+        for path in modules()
+        for node in ast.walk(ast.parse(path.read_text()))
+        if isinstance(node, ast.Return | ast.Yield) and isinstance(node.value, ast.Tuple)
+    ]
+    assert found == []

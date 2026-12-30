@@ -1,15 +1,7 @@
-import sys
-
 from src.inputs.mapping import SHORTCUTS, Shortcut
 from src.pages.settings.page import SettingsPage
 from src.ui.settings.shortcuts import shortcuts_table
-from src.ui.widgets import Screen
-
-
-def keys_text(keys):
-    if sys.platform != "darwin":
-        return keys
-    return keys.replace("Ctrl+", "Cmd+")
+from src.ui.widgets import Screen, keys_text
 
 
 def open_page(context, reload):
