@@ -1,6 +1,7 @@
 from dataclasses import make_dataclass
 from functools import partial
 
+from src.ui.scale import fixed_width
 from src.ui.settings.rows import field_row
 from src.ui.widgets import (
     Choice,
@@ -42,7 +43,7 @@ def volume_row(audio_setup, volume):
 
     control = slider(SliderSetup(0, 100, volume.percent, moved))
     control.setObjectName(volume.name)
-    control.setFixedWidth(320)
+    fixed_width(control, 320)
     return field_row(volume.title, control, value)
 
 

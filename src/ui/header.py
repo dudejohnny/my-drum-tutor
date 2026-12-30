@@ -1,7 +1,6 @@
 from dataclasses import make_dataclass
 
-from PySide6.QtCore import QPoint, QSize
-from PySide6.QtGui import QIcon
+from PySide6.QtCore import QPoint
 from PySide6.QtWidgets import QMenu
 
 from src.ui.widgets import (
@@ -14,6 +13,7 @@ from src.ui.widgets import (
     keys_text,
     label,
     row,
+    with_icon,
 )
 
 HeaderSetup = make_dataclass(
@@ -51,8 +51,9 @@ def user_button(on_switch):
         nonlocal view
         view = user_view
         widget.setText(f"{view.current.name}  ▾")
+        widget.rescalers = []
         request = AvatarRequest(view.current.name, view.current.color, 18)
-        widget.setIcon(QIcon(avatar(request)))
+        with_icon(widget, avatar, request, shown=16)
 
     widget.clicked.connect(lambda checked=False: open_menu())
     return UserButton(widget, show)
@@ -70,8 +71,7 @@ def make_header(header_setup):
         "", header_setup.on_settings, role="icon", tip=keys_text("Settings (Ctrl+,)")
     )
     settings.setAccessibleName("Settings")
-    settings.setIcon(QIcon(gear(GearRequest(theme.text, GEAR_PIXELS))))
-    settings.setIconSize(QSize(GEAR_PIXELS, GEAR_PIXELS))
+    with_icon(settings, gear, GearRequest(theme.text, GEAR_PIXELS), shown=GEAR_PIXELS)
     widget = box(
         row(
             back, 16, title, 8, subtitle, None, best, user.widget, device, settings, margins=10

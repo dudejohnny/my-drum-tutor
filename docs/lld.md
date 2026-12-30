@@ -37,7 +37,7 @@ src/
   store/     model.py codec.py paths.py database.py settings.py users.py history.py songs.py archive.py
   content/   patterns.py beats.py rudiments.py songs.py build.py
   session/   model.py plan.py practice.py player.py free_play.py
-  ui/        theme.py widgets.py plots.py painter.py chart_view.py song_map.py kit_view.py shell.py
+  ui/        theme.py scale.py widgets.py plots.py painter.py chart_view.py song_map.py kit_view.py shell.py
              catalog.py practice.py summary.py trainer_setup.py results.py free_play.py
              import_preview.py align.py history.py statistics.py song_editor.py settings/*.py
              header.py meter.py waveform.py workbench.py chart_fixes.py chart_preview.py
@@ -525,8 +525,13 @@ friends are assigned on instances. Long builders are split into one function per
   staff, note)`. Dark: `#13151A #1C1F27 #252932 #2E3340 #EEF0F5 #8B90A0 #8E6BFF #3DCC7E #5B9BFF
   #F5A33B #F04D6A #5A6070 #F2F3F7`. Light: `#F4F5F8 #FFFFFF #ECEDF3 #DADCE6 #151821 #5F6577 #6243D9
   #00844F #2360CA #BC6200 #D92E46 #A9AFC0 #10131A`. `style_sheet(theme_request)` builds everything
-  from the theme and one base size, `13 * interface_scale / 100` px. "Follow the system" uses
+  from the theme and one base size, `13 * scale.interface` px. "Follow the system" uses
   `styleHints().colorScheme()` and its change signal.
+- `scale.py`: `scale_for(scale_request) -> Scale(interface, window)`. `window` is
+  `min(width / 1920, height / 1280)`; `interface` is that times the interface scale, and at least
+  8/13 so text stays at 8 px or more. The notation unit is multiplied by `window`. Fixed sizes are
+  registered with `on_scale(owner, apply)`, and `rescale(window)` applies them again 100 ms after
+  the last resize, so an open screen and a running song are not rebuilt.
 - `widgets.py`: button, primary button, toggle, segmented choice, slider with value, stepper, card,
   pill, stars, level bars, toast, confirm dialog. All practice-screen controls use `NoFocus`.
 - `painter.py`: `paint_shapes(paint_request)`. `chart_view.py`: line cache keyed by line index, with

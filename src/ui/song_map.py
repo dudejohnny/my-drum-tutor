@@ -5,6 +5,7 @@ from PySide6.QtGui import QColor, QPainter, QPolygonF
 from PySide6.QtWidgets import QWidget
 
 from src.ui.painter import alpha, rounded
+from src.ui.scale import canvas_of, current_scale, on_scale, scaled
 
 SongMapData = make_dataclass(
     "SongMapData",
@@ -24,16 +25,17 @@ SongMap = make_dataclass("SongMap", ["widget", "show"], frozen=True, slots=True)
 def make_song_map(theme):
     widget = QWidget()
     widget.setObjectName("bare")
-    widget.setFixedHeight(30)
+    on_scale(widget, lambda: widget.setFixedHeight(scaled(30)))
     data = None
 
     def paint(event):
         if data is None:
             return
-        width = widget.width() - 2
+        width = canvas_of(widget).width() - 2
         step = width / data.bar_count
         with QPainter(widget) as painter:
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.scale(current_scale().interface, current_scale().interface)
             font = painter.font()
             font.setPixelSize(11)
             painter.setFont(font)

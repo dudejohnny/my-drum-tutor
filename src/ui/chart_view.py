@@ -22,6 +22,7 @@ from src.notation.layout import (
 )
 from src.notation.shapes import line, text
 from src.ui.painter import PaintRequest, alpha, paint_shapes, rounded
+from src.ui.scale import current_scale, on_scale
 from src.ui.theme import color_of_state
 
 ChartData = make_dataclass(
@@ -135,7 +136,6 @@ def make_chart_view(chart_view_setup):
     widget = QWidget()
     widget.setObjectName("bare")
     widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
-    widget.setMinimumHeight(int(ROW_UNITS * UNIT))
     data = None
     marks = ChartMarks()
     cache = {}
@@ -144,7 +144,8 @@ def make_chart_view(chart_view_setup):
     renders = 0
 
     def unit():
-        return UNIT * data.notation_scale / 100
+        percent = data.notation_scale if data else 100
+        return UNIT * current_scale().window * percent / 100
 
     def width_units():
         return max(MINIMUM_UNITS, (widget.width() - GUTTER) / unit())
@@ -386,13 +387,16 @@ def make_chart_view(chart_view_setup):
             scroll += step
             widget.update()
 
-    def show(chart_data):
-        nonlocal data, scroll
-        data, scroll = chart_data, 0
+    def refit():
         cache.clear()
         anchors.clear()
         widget.setMinimumHeight(int(row_height()))
         widget.update()
+
+    def show(chart_data):
+        nonlocal data, scroll
+        data, scroll = chart_data, 0
+        refit()
 
     def mark(chart_marks):
         nonlocal marks, scroll
@@ -420,6 +424,7 @@ def make_chart_view(chart_view_setup):
                 x, y = found[note_id]
                 return QPointF(x_of(x), y_in(row_top(index - first, rows), y))
 
+    on_scale(widget, refit)
     widget.paintEvent = paint
     widget.mousePressEvent = clicked
     widget.wheelEvent = wheel

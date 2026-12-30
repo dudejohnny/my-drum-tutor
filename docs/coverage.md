@@ -116,6 +116,7 @@ tried by a person with a real kit, by ear, on Windows or on an Intel Mac.
 | ST-14 | `audio/kit_*.py`, `click_*.py` | test settings and distinct sounds; by ear NOT VERIFIED |
 | ST-15 | `ui/theme.py` | test; screen; following a system change: code |
 | ST-16 | `app.py`, Display page | test sizes and stored window; real full screen NOT VERIFIED |
+| ST-17a | `ui/scale.py`, `app.py` | test `ui/test_settings_pages.py`, `ui/test_chart_view.py` |
 | ST-17, 18, 19 | Display page | test `ui/test_settings_pages.py`, `ui/test_chart_view.py` |
 | ST-22 | `store/archive.py`, Library page | test `store`, `ui/test_users_and_library.py`; moving from the page: `ui/test_everyday_actions.py` |
 | ST-23 | `inputs/mapping.py`, `ui/shell.py` | test (no clash, reserved keys); Ctrl shows as Cmd on Mac |

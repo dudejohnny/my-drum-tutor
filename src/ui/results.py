@@ -10,6 +10,7 @@ from src.ui.plots import (
     line_plot,
     percent_bar,
 )
+from src.ui.scale import fixed_width
 from src.ui.summary import counts_bar, counts_legend, timing_text
 from src.ui.theme import color_of_score
 from src.ui.widgets import (
@@ -100,9 +101,9 @@ def hits_card(results_setup, results_view):
 
 def drum_row(theme, drum_score):
     name = label(DRUM_BY_NAME[drum_score.drum].label)
-    name.setFixedWidth(90)
+    fixed_width(name, 90)
     value = label(f"{drum_score.score:.0f}%", role="dim")
-    value.setFixedWidth(40)
+    fixed_width(value, 40)
     color = color_of_score(theme, drum_score.score)
     return row(name, percent_bar(theme, drum_score.score, color), value)
 

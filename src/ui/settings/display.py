@@ -1,6 +1,7 @@
 from dataclasses import make_dataclass
 from functools import partial
 
+from src.ui.scale import WindowSize, fixed_width
 from src.ui.settings.rows import field_row
 from src.ui.widgets import (
     Choice,
@@ -29,7 +30,6 @@ DisplaySetup = make_dataclass(
 THEMES = [Choice("dark", "Dark"), Choice("light", "Light"), Choice("system", "Follow system")]
 STYLES = [Choice("full", "Full notation"), Choice("heads", "Heads only")]
 BARS = [Choice(n, str(n)) for n in range(1, 9)]
-WindowSize = make_dataclass("WindowSize", ["width", "height"], frozen=True, slots=True)
 SIZES = [WindowSize(1280, 800), WindowSize(1440, 900), WindowSize(1920, 1080)]
 
 
@@ -46,7 +46,7 @@ def scale_row(display_setup, title, name, value, *, low, high):
 
     control = slider(SliderSetup(low, high, value, moved))
     control.setObjectName(name)
-    control.setFixedWidth(320)
+    fixed_width(control, 320)
     control.sliderReleased.connect(released)
     return field_row(title, control, shown)
 

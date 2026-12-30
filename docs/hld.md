@@ -299,7 +299,8 @@ data to show and the intentions it may send; it never opens files, ports or the 
 | History, Statistics | runs; calendar, trends, weak spots | filter, open, delete, loop |
 | Settings | seven pages | change, learn, calibrate, reset |
 
-Sizes derive from the font size, so the interface scale is one number (ST-17). Colours come from
+Sizes derive from the font size, so the interface scale is one number (ST-17): the user's setting times
+the window's size against 1920x1280 (ST-17a). Colours come from
 two theme records, dark and light, applied to Qt's Fusion style on both systems (PL-1, ST-15).
 
 ## 7. Libraries

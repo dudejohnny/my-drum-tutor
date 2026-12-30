@@ -1,6 +1,7 @@
 from dataclasses import make_dataclass
 from functools import partial
 
+from src.ui.scale import fixed_width
 from src.ui.widgets import (
     Choice,
     Screen,
@@ -53,7 +54,7 @@ def cells(texts, *, role=""):
     for text, width in zip(texts, COLUMNS, strict=True):
         cell = label(text, role=role)
         if width:
-            cell.setFixedWidth(width)
+            fixed_width(cell, width)
         labels.append(cell)
     return labels
 
@@ -80,7 +81,7 @@ def history_line(history_setup, history_row):
         buttons.layout().addWidget(
             button("Delete", partial(history_setup.on_delete, history_row.run_id), role="link")
         )
-    buttons.setFixedWidth(130)
+    fixed_width(buttons, 130)
     line = row(*items, buttons, spacing=10)
     line.setStretch(1, 1)
     return line

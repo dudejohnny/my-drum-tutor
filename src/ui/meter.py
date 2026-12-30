@@ -4,6 +4,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter
 
 from src.ui.painter import alpha, rounded
+from src.ui.scale import canvas_of, current_scale, on_scale, scaled
 from src.ui.widgets import label
 
 MeterData = make_dataclass(
@@ -14,13 +15,14 @@ Meter = make_dataclass("Meter", ["widget", "show"], frozen=True, slots=True)
 
 def make_meter(theme):
     widget = label("")
-    widget.setMinimumSize(220, 30)
+    on_scale(widget, lambda: widget.setMinimumSize(scaled(220), scaled(30)))
     data = MeterData(None, 0.04, 0.14, theme.on_time)
 
     def paint(event):
         with QPainter(widget) as painter:
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            width = widget.width()
+            painter.scale(current_scale().interface, current_scale().interface)
+            width = canvas_of(widget).width()
             rounded(painter, QRectF(0, 6, width, 6), color=theme.line, radius=3)
             share = data.on_time / data.late
             zone = QRectF(width * (1 - share) / 2, 6, width * share, 6)

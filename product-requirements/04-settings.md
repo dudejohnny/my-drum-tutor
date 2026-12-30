@@ -47,6 +47,7 @@ or else the catalog.
 | ST-15 | Dark and light themes, and "follow the system". | Agreed |
 | ST-16 | The window can be resized freely and set to common fixed sizes, and can go full screen. The app remembers its size and position. | Agreed |
 | ST-17 | **Interface scale** (75% to 200%) changes the size of buttons and text. **Notation scale** changes the size of the staff and notes independently. Together with bars per line these are how the user makes the chart readable from behind the kit; there is no separate distance mode. | Agreed |
+| ST-17a | **Window scale**: everything is designed for a 1920x1280 window. In a smaller window the interface and the notation shrink by themselves, in a bigger one they grow, by the smaller of the width and height ratios. The two scales of ST-17 multiply this. | Agreed |
 | ST-18 | **Bars per line** (1 to 8). | Agreed |
 | ST-19 | Notation style: full notation or heads only (see PR-7). | Agreed |
 

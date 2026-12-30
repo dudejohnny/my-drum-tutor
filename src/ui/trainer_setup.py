@@ -1,6 +1,7 @@
 from dataclasses import make_dataclass, replace
 
 from src.ui.plots import StairData, stairs
+from src.ui.scale import fixed_width
 from src.ui.widgets import (
     Choice,
     Screen,
@@ -61,7 +62,7 @@ def make_trainer_setup(trainer_ui):
     theme = trainer_ui.theme
     layout = column(spacing=12, margins=28)
     panel = box(layout, role="card")
-    panel.setFixedWidth(920)
+    fixed_width(panel, 920)
     body = column(row(None, panel, None), None, margins=30)
     widget = box(column(trainer_ui.header.widget, body, spacing=0))
 

@@ -84,13 +84,13 @@ def make_free_grid(theme):
                 QColor(theme.note),
             )
 
-    def draw(painter, widget):
+    def draw(painter, canvas):
         if data is None:
             return
         small_font(painter, 11)
-        height = widget.height() / ROWS
+        height = canvas.height() / ROWS
         for i in range(ROWS):
-            rect = QRectF(0, i * height + 2, widget.width() - 2, height - 6)
+            rect = QRectF(0, i * height + 2, canvas.width() - 2, height - 6)
             draw_row(painter, rect, first_row(data) + i)
 
     widget = plot_widget(360, draw)

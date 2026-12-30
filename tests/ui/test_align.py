@@ -10,6 +10,7 @@ from src.context import Route
 from src.session import player
 from src.store import songs
 from src.store.model import NewSong
+from src.ui.scale import scaled
 from tests.support.play import shows
 
 
@@ -76,7 +77,7 @@ def test_clicking_the_waveform_sets_bar_one(harness, tmp_path):
     open_aligned(harness, tmp_path)
     QApplication.processEvents()
     widgets = harness.screen().widget.findChildren(type(harness.screen().widget))
-    overview = next(w for w in widgets if w.minimumHeight() == 100)
+    overview = next(w for w in widgets if w.minimumHeight() == scaled(100))
     overview.grab()
     point = QPoint(overview.width() // 2, 20)
     QTest.mouseClick(overview, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, point)

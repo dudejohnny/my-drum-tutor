@@ -1,6 +1,7 @@
 from dataclasses import make_dataclass
 from functools import partial
 
+from src.ui.scale import fixed_width
 from src.ui.widgets import box, button, column, label, row, scroll
 
 FrameSetup = make_dataclass(
@@ -38,7 +39,7 @@ def settings_frame(frame_setup):
         ),
         role="sidebar",
     )
-    side.setFixedWidth(SIDE_WIDTH)
+    fixed_width(side, SIDE_WIDTH)
     reset = []
     if frame_setup.on_reset:
         reset = [button("Reset to defaults", frame_setup.on_reset)]

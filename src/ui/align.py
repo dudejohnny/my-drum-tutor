@@ -1,6 +1,7 @@
 from dataclasses import make_dataclass
 from functools import partial
 
+from src.ui.scale import fixed_width
 from src.ui.waveform import WaveData, WaveSetup, make_waveform
 from src.ui.widgets import (
     Screen,
@@ -64,7 +65,7 @@ def make_align(align_setup):
     overview = make_waveform(WaveSetup(theme, pick, 100))
     zoom = make_waveform(WaveSetup(theme, pick, 220))
     field = line_edit("", typed)
-    field.setFixedWidth(130)
+    fixed_width(field, 130)
     play = primary("▶ Play with click and drums", align_setup.on_play)
     nudges = [button(f"{n:+} ms", partial(nudge, n)) for n in NUDGES]
     top = box(

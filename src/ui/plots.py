@@ -5,6 +5,7 @@ from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
 from src.ui.painter import alpha, rounded
+from src.ui.scale import canvas_of, current_scale, on_scale, scaled
 
 LineData = make_dataclass(
     "LineData", ["theme", "values", "low", "high", "labels"], frozen=True, slots=True
@@ -28,12 +29,13 @@ BARS_PER_ROW = 32
 def plot_widget(height, draw):
     widget = QWidget()
     widget.setObjectName("bare")
-    widget.setMinimumHeight(height)
+    on_scale(widget, lambda: widget.setMinimumHeight(scaled(height)))
 
     def paint(event):
         with QPainter(widget) as painter:
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            draw(painter, widget)
+            painter.scale(current_scale().interface, current_scale().interface)
+            draw(painter, canvas_of(widget))
 
     widget.paintEvent = paint
     return widget
@@ -48,21 +50,21 @@ def small_font(painter, size=10):
 def line_plot(line_data, *, height=90):
     theme = line_data.theme
 
-    def draw(painter, widget):
+    def draw(painter, canvas):
         values = line_data.values
         small_font(painter)
         left = 26
-        bottom = widget.height() - (16 if line_data.labels else 6)
+        bottom = canvas.height() - (16 if line_data.labels else 6)
         span = line_data.high - line_data.low or 1
 
         def at(i, value):
-            x = left + (widget.width() - left - 8) * (i + 0.5) / max(1, len(values))
+            x = left + (canvas.width() - left - 8) * (i + 0.5) / max(1, len(values))
             return QPointF(x, bottom - (bottom - 6) * (value - line_data.low) / span)
 
         for level in [line_data.low, (line_data.low + line_data.high) / 2, line_data.high]:
             y = at(0, level).y()
             painter.setPen(QPen(QColor(theme.line), 1, Qt.PenStyle.DotLine))
-            painter.drawLine(QPointF(left, y), QPointF(widget.width(), y))
+            painter.drawLine(QPointF(left, y), QPointF(canvas.width(), y))
             painter.setPen(QColor(theme.dim))
             painter.drawText(QPointF(0, y + 4), f"{level:g}")
         points = [at(i, value) for i, value in enumerate(values) if value is not None]
@@ -90,15 +92,15 @@ def percent_bar(theme, score, color):
         score = changed
         widget.update()
 
-    def draw(painter, widget):
-        middle = widget.height() / 2
-        rounded(painter, QRectF(0, middle - 3, widget.width(), 6), color=theme.line, radius=3)
+    def draw(painter, canvas):
+        middle = canvas.height() / 2
+        rounded(painter, QRectF(0, middle - 3, canvas.width(), 6), color=theme.line, radius=3)
         if score:
-            width = widget.width() * score / 100
+            width = canvas.width() * score / 100
             rounded(painter, QRectF(0, middle - 3, width, 6), color=color, radius=3)
 
     widget = plot_widget(12, draw)
-    widget.setMinimumWidth(80)
+    on_scale(widget, lambda: widget.setMinimumWidth(scaled(80)))
     widget.set_score = set_score
     return widget
 
@@ -107,10 +109,10 @@ def histogram(histogram_data, *, height=110):
     theme = histogram_data.theme
     on_time, late = histogram_data.on_time, histogram_data.late
 
-    def draw(painter, widget):
+    def draw(painter, canvas):
         small_font(painter)
         bins = histogram_data.bins
-        width, bottom = widget.width(), widget.height() - 16
+        width, bottom = canvas.width(), canvas.height() - 16
         step = width / len(bins)
         zone = width * on_time / late
         painter.fillRect(
@@ -153,10 +155,10 @@ def bar_grid(bar_grid_data):
     theme = bar_grid_data.theme
     scores = {score.bar_index: score for score in bar_grid_data.scores}
 
-    def draw(painter, widget):
+    def draw(painter, canvas):
         small_font(painter)
         for index in range(bar_grid_data.bar_count):
-            rect = cell_rect(index, width=widget.width())
+            rect = cell_rect(index, width=canvas.width())
             found = scores.get(index)
             color = QColor(theme.raised)
             if found:
@@ -167,19 +169,21 @@ def bar_grid(bar_grid_data):
                 painter.setPen(QColor(theme.dim))
                 painter.drawText(QPointF(rect.left(), rect.top() - 4), str(index + 1))
         rows = (bar_grid_data.bar_count - 1) // BARS_PER_ROW + 1
-        size = (widget.width() - 4) / BARS_PER_ROW
-        height = int(rows * (size + 18) + 20)
+        size = (canvas.width() - 4) / BARS_PER_ROW
+        height = scaled(rows * (size + 18) + 20)
         if widget.minimumHeight() != height:
             widget.setMinimumHeight(height)
 
     widget = plot_widget(80, draw)
 
     def point(index):
-        return cell_rect(index, width=widget.width()).center()
+        center = cell_rect(index, width=canvas_of(widget).width()).center()
+        return center * current_scale().interface
 
     def clicked(event):
+        at = event.position() / current_scale().interface
         for index in range(bar_grid_data.bar_count):
-            if cell_rect(index, width=widget.width()).contains(event.position()):
+            if cell_rect(index, width=canvas_of(widget).width()).contains(at):
                 bar_grid_data.on_bar(index)
                 return
 
@@ -193,12 +197,12 @@ def stairs(stair_data, *, height=200):
     theme = stair_data.theme
     values = stair_data.values
 
-    def draw(painter, widget):
+    def draw(painter, canvas):
         small_font(painter, 11)
         low, high = min(values), max(values)
         span = high - low or 1
-        step = (widget.width() - 24) / len(values)
-        bottom = widget.height() - 20
+        step = (canvas.width() - 24) / len(values)
+        bottom = canvas.height() - 20
 
         def y(value):
             return bottom - 8 - (bottom - 30) * (value - low) / span
@@ -213,12 +217,12 @@ def stairs(stair_data, *, height=200):
         painter.drawText(QPointF(12, y(values[0]) - 8), f"{values[0]:.0f}")
         if len(values) > 1:
             painter.drawText(
-                QPointF(widget.width() - 36, y(values[-1]) - 8), f"{values[-1]:.0f}"
+                QPointF(canvas.width() - 36, y(values[-1]) - 8), f"{values[-1]:.0f}"
             )
         painter.setPen(QColor(theme.line))
-        painter.drawLine(QPointF(12, bottom + 2), QPointF(widget.width() - 12, bottom + 2))
+        painter.drawLine(QPointF(12, bottom + 2), QPointF(canvas.width() - 12, bottom + 2))
         painter.setPen(QColor(theme.dim))
-        box = QRectF(12, bottom + 5, widget.width() - 24, 14)
+        box = QRectF(12, bottom + 5, canvas.width() - 24, 14)
         painter.drawText(box, Qt.AlignmentFlag.AlignLeft, f"{values[0]:.0f} BPM")
         painter.drawText(box, Qt.AlignmentFlag.AlignRight, f"{values[-1]:.0f} BPM")
 
@@ -229,10 +233,10 @@ def column_plot(column_data, *, height=150):
     theme = column_data.theme
     values = column_data.values
 
-    def draw(painter, widget):
+    def draw(painter, canvas):
         small_font(painter)
-        bottom = widget.height() - 16
-        step = widget.width() / max(1, len(values))
+        bottom = canvas.height() - 16
+        step = canvas.width() / max(1, len(values))
         highest = max(values, default=0) or 1
         for i, value in enumerate(values):
             size = max(2.0 if value else 1.0, (bottom - 16) * value / highest)
@@ -242,7 +246,7 @@ def column_plot(column_data, *, height=150):
         painter.drawText(QPointF(0, 11), f"{highest:.0f} {column_data.unit}")
         for i, text in enumerate(column_data.labels):
             if text:
-                painter.drawText(QPointF(i * step + 2, widget.height() - 3), text)
+                painter.drawText(QPointF(i * step + 2, canvas.height() - 3), text)
 
     return plot_widget(height, draw)
 
@@ -251,10 +255,10 @@ def month_plot(month_data, *, height=210):
     theme = month_data.theme
     days = month_data.days
 
-    def draw(painter, widget):
+    def draw(painter, canvas):
         small_font(painter, 11)
-        width = widget.width() / 7
-        row_height = (widget.height() - 18) / max(1, len(days) // 7)
+        width = canvas.width() / 7
+        row_height = (canvas.height() - 18) / max(1, len(days) // 7)
         painter.setPen(QColor(theme.dim))
         for i, name in enumerate(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]):
             painter.drawText(

@@ -13,8 +13,11 @@ from src.ui.chart_view import (
     make_chart_view,
     rows_visible,
 )
+from src.ui.scale import Scale, set_scale
 from src.ui.theme import DARK
 from tests.support.songs import quarter_song
+
+UNSCALED = Scale(1.0, 1.0)
 
 
 def chart_data(chart, style="full", **options):
@@ -22,7 +25,8 @@ def chart_data(chart, style="full", **options):
     return ChartData(chart=chart, line_shapes=PLUGS.notations[style], style=style, **values)
 
 
-def shown(data, **setup):
+def shown(data, *, scale=UNSCALED, **setup):
+    set_scale(scale)
     view = make_chart_view(ChartViewSetup(DARK, setup.pop("on_bar", print), **setup))
     view.widget.resize(1200, 600)
     view.show(data)
@@ -107,3 +111,12 @@ def test_every_starter_piece_draws_in_both_styles(qt_application):
         chart = derive(source, default_recipe(source))
         for style in ["full", "heads"]:
             assert shown(chart_data(chart, style)).renders() > 0
+
+
+def test_the_notation_follows_the_window_scale(qt_application):
+    chart = quarter_song(bars=40).chart
+    heights = [
+        shown(chart_data(chart), scale=Scale(1.0, window)).widget.minimumHeight()
+        for window in (0.5, 1.0, 2.0)
+    ]
+    assert heights[0] * 4 == heights[1] * 2 == heights[2]

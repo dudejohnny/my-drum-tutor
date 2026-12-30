@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QCheckBox
 from src.ui.chart_view import ChartViewSetup, make_chart_view
 from src.ui.kit_view import make_kit_row
 from src.ui.meter import MeterData, make_meter
+from src.ui.scale import fixed_width, scaled
 from src.ui.song_map import make_song_map
 from src.ui.summary import make_summary_bar
 from src.ui.theme import color_of_score, color_of_state
@@ -133,9 +134,9 @@ def tempo_panel(practice_setup, practice_view):
     percent = label("", role="small")
     current = round(song_bpm)
     spin = number(SliderSetup(low, high, current, practice_setup.on_tempo))
-    spin.setFixedWidth(74)
+    fixed_width(spin, 74)
     bar = slider(SliderSetup(low, high, current, practice_setup.on_tempo))
-    bar.setFixedWidth(150)
+    fixed_width(bar, 150)
     down = button("−", lambda: practice_setup.on_tempo(spin.value() - 1))
     up = button("+", lambda: practice_setup.on_tempo(spin.value() + 1))
     reset = button("100%", lambda: practice_setup.on_tempo(song_bpm), tip=keys_text("Ctrl+0"))
@@ -215,7 +216,7 @@ def control_bar(practice_setup, practice_view):
     volume = slider(
         SliderSetup(0, 100, round(audio.buses.backing * 100), practice_setup.on_volume)
     )
-    volume.setFixedWidth(90)
+    fixed_width(volume, 90)
     backing.insertWidget(2, volume)
 
     count_in = combo(SegmentSetup(COUNT_INS, preferences.count_in, practice_setup.on_count_in))
@@ -377,8 +378,11 @@ def make_practice(practice_setup):
         count.setVisible(practice_live.count is not None)
         if practice_live.count is not None:
             count.setText(str(practice_live.count))
-            count.setFixedSize(150, 130)
-            count.move((chart.widget.width() - 150) // 2, (chart.widget.height() - 130) // 2)
+            count.setFixedSize(scaled(150), scaled(130))
+            count.move(
+                (chart.widget.width() - count.width()) // 2,
+                (chart.widget.height() - count.height()) // 2,
+            )
         finished = practice_live.phase == "finished"
         bottom.setVisible(not finished and not editing)
         if not finished:

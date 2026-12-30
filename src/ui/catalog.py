@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
 from src.judging.score import stars_of
 from src.ui.header import user_button
 from src.ui.plots import LineData, line_plot, percent_bar
+from src.ui.scale import add_gap, fixed_width, on_scale, scaled
 from src.ui.theme import color_of_score
 from src.ui.widgets import (
     Screen,
@@ -193,7 +194,7 @@ def make_table(catalog_setup, on_row, on_sort):
     table = QTableWidget(0, len(COLUMNS))
     table.setHorizontalHeaderLabels([title for _, title in COLUMNS])
     table.verticalHeader().hide()
-    table.verticalHeader().setDefaultSectionSize(46)
+    on_scale(table, lambda: table.verticalHeader().setDefaultSectionSize(scaled(46)))
     table.setShowGrid(False)
     table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
     table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
@@ -250,12 +251,12 @@ def detail_panel(catalog_setup, detail):
     for section_score in detail.section_scores:
         section, score = section_score.section, section_score.score
         name = label(section.name)
-        name.setFixedWidth(84)
+        fixed_width(name, 84)
         bars = label(f"bars {section.first_bar + 1}–{section.last_bar + 1}", role="small")
-        bars.setFixedWidth(72)
+        fixed_width(bars, 72)
         color = color_of_score(theme, score or 0)
         shown = label("—" if score is None else f"{score:.0f}%", role="small")
-        shown.setFixedWidth(34)
+        fixed_width(shown, 34)
         yield row(name, bars, percent_bar(theme, score, color), shown)
     if detail.weakest:
         yield button(
@@ -280,17 +281,17 @@ def make_catalog(catalog_setup):
 
     sidebar_layout = column(spacing=4, margins=12)
     sidebar = box(sidebar_layout, role="sidebar")
-    sidebar.setFixedWidth(210)
+    fixed_width(sidebar, 210)
     heading = label("All songs", role="title")
     search = QLineEdit()
     search.setPlaceholderText("Search title, artist, tag")
     search.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
-    search.setMaximumWidth(320)
+    on_scale(search, lambda: search.setMaximumWidth(scaled(320)))
     search.textChanged.connect(lambda text: change(search=text))
     chips_layout = row(spacing=8)
     detail_layout = column(spacing=9, margins=18)
     detail_area = scroll(box(detail_layout, role="sidebar"))
-    detail_area.setFixedWidth(340)
+    fixed_width(detail_area, 340)
 
     def change(**values):
         catalog_setup.on_filter(replace(view.catalog_filter, **values))
@@ -318,7 +319,7 @@ def make_catalog(catalog_setup):
     def show_sidebar():
         clear(sidebar_layout)
         sidebar_layout.addWidget(label("◉  My Drum Tutor", role="heading"))
-        sidebar_layout.addSpacing(12)
+        add_gap(sidebar_layout, 12)
         sidebar_layout.addWidget(label("LIBRARY", role="caption"))
         for name, title in LIBRARIES:
             count = sum(in_library(r, name) for r in view.rows)
@@ -328,7 +329,7 @@ def make_catalog(catalog_setup):
             item.setCheckable(True)
             item.setChecked(name == view.catalog_filter.library)
             sidebar_layout.addWidget(item)
-        sidebar_layout.addSpacing(8)
+        add_gap(sidebar_layout, 8)
         sidebar_layout.addWidget(label("PROGRESS", role="caption"))
         for name, title in [
             ("free", "Free play"),

@@ -2,8 +2,8 @@ from dataclasses import make_dataclass
 from functools import partial
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon
 
+from src.ui.scale import fixed_width, on_scale, scaled
 from src.ui.widgets import (
     AvatarRequest,
     Screen,
@@ -16,6 +16,7 @@ from src.ui.widgets import (
     label,
     primary,
     row,
+    with_icon,
 )
 
 UsersSetup = make_dataclass(
@@ -56,13 +57,16 @@ def centred(widget):
 def user_card(users_setup, user_view, *, removable):
     user = user_view.user
     picture = centred(label())
-    picture.setPixmap(avatar(AvatarRequest(user.name, user.color, 64)))
+    on_scale(
+        picture,
+        lambda: picture.setPixmap(avatar(AvatarRequest(user.name, user.color, scaled(64)))),
+    )
     actions = []
     if not user_view.current:
         actions.append(button("Switch to", partial(users_setup.on_switch, user), role="link"))
     actions.append(button("Rename", partial(users_setup.on_rename, user), role="link"))
     colour = button("Colour", partial(users_setup.on_colour, user), role="link")
-    colour.setIcon(QIcon(avatar(AvatarRequest(" ", user.color, 12))))
+    with_icon(colour, avatar, AvatarRequest(" ", user.color, 12), shown=12)
     actions.append(colour)
     if removable and not user_view.current:
         actions.append(button("Remove…", partial(users_setup.on_remove, user), role="link"))
@@ -78,7 +82,7 @@ def user_card(users_setup, user_view, *, removable):
         centred(label(f"Strictness: {user_view.strictness}", role="small")),
         row(None, *actions, None, spacing=4),
     )
-    widget.setFixedWidth(280)
+    fixed_width(widget, 280)
     return widget
 
 
@@ -95,7 +99,7 @@ def make_users(users_setup):
         removable = len(user_cards) > 1
         cards = [user_card(users_setup, v, removable=removable) for v in user_cards]
         cards.append(card(None, primary("+ Add user", users_setup.on_add), None))
-        cards[-1].setFixedWidth(200)
+        fixed_width(cards[-1], 200)
         for start in range(0, len(cards), CARDS_PER_ROW):
             layout.addLayout(row(*cards[start : start + CARDS_PER_ROW], None, spacing=14))
         layout.addLayout(

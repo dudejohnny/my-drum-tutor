@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QMenu
 
 from src.chart.drums import DRUMS
 from src.chart.model import LEVELS, Fix
+from src.ui.scale import on_scale, scaled
 from src.ui.widgets import box, button, card, column, label, row, scroll
 
 FixPanelSetup = make_dataclass(
@@ -32,7 +33,7 @@ def fix_list(fix_panel_setup, fix_rows):
         )
     body = box(column(*rows, spacing=4))
     area = scroll(body)
-    area.setMinimumHeight(90)
+    on_scale(area, lambda: area.setMinimumHeight(scaled(90)))
     return card(
         row(
             label("CHART FIXES", role="caption"),

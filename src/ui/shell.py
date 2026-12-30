@@ -10,7 +10,7 @@ from src.ui.widgets import label
 
 ShellSetup = make_dataclass(
     "ShellSetup",
-    ["on_tick", "on_drop", "on_close", "on_action"],
+    ["on_tick", "on_drop", "on_close", "on_action", "on_resize"],
     frozen=True,
     slots=True,
 )
@@ -24,6 +24,7 @@ Tick = make_dataclass("Tick", ["strokes", "elapsed"], frozen=True, slots=True)
 
 FRAME_MILLISECONDS = 7
 TOAST_MILLISECONDS = 4000
+RESIZE_MILLISECONDS = 100
 DROPPABLE = {".mid", ".midi", ".drumsong"}
 
 
@@ -45,6 +46,10 @@ def make_shell(shell_setup):
     toast_timer = QTimer(window)
     toast_timer.setSingleShot(True)
     toast_timer.timeout.connect(toast_label.hide)
+    resize_timer = QTimer(window)
+    resize_timer.setSingleShot(True)
+    resize_timer.setInterval(RESIZE_MILLISECONDS)
+    resize_timer.timeout.connect(shell_setup.on_resize)
     frame_timer = QTimer(window)
     frame_timer.setTimerType(Qt.TimerType.PreciseTimer)
     frame_timer.setInterval(FRAME_MILLISECONDS)
@@ -108,8 +113,11 @@ def make_shell(shell_setup):
             event.acceptProposedAction()
             shell_setup.on_drop(dropped_paths(event))
             return True
+        if event.type() == QEvent.Type.Resize:
+            resize_timer.start()
         if event.type() == QEvent.Type.Close:
             frame_timer.stop()
+            resize_timer.stop()
             shell_setup.on_close()
         return False
 

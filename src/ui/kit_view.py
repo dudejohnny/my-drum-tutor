@@ -5,6 +5,7 @@ from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
 from src.chart.drums import DRUM_BY_NAME, DRUMS
+from src.ui.scale import on_scale, scaled
 from src.ui.widgets import button, column, label, row, set_state
 
 KitData = make_dataclass("KitData", ["drums", "keys"], frozen=True, slots=True)
@@ -94,7 +95,7 @@ def make_kit_picture(picture_setup):
     theme = picture_setup.theme
     widget = QWidget()
     widget.setObjectName("bare")
-    widget.setMinimumSize(280, 260)
+    on_scale(widget, lambda: widget.setMinimumSize(scaled(280), scaled(260)))
     widget.setCursor(Qt.CursorShape.PointingHandCursor)
     lit = {}
 
@@ -109,7 +110,7 @@ def make_kit_picture(picture_setup):
                 painter.setBrush(QColor(theme.accent if on else theme.raised))
                 painter.drawEllipse(center, radius, radius)
                 font = painter.font()
-                font.setPixelSize(max(8, int(min(12, radius * 0.55))))
+                font.setPixelSize(max(scaled(8), int(min(scaled(12), radius * 0.55))))
                 font.setBold(True)
                 painter.setFont(font)
                 painter.setPen(QColor("white" if on else theme.dim))

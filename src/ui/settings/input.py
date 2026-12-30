@@ -3,6 +3,7 @@ from functools import partial
 
 from src.ui.kit_view import PictureSetup, make_kit_picture
 from src.ui.plots import percent_bar
+from src.ui.scale import fixed_width
 from src.ui.settings.rows import field_row
 from src.ui.widgets import (
     Choice,
@@ -106,17 +107,17 @@ def source_card(input_setup, input_view):
 
 def drum_table(input_setup, input_view, meters):
     heading = [label(t, role="caption") for t in ["DRUM", "KEYBOARD", "MIDI NOTES"]]
-    heading[0].setFixedWidth(120)
-    heading[1].setFixedWidth(90)
+    fixed_width(heading[0], 120)
+    fixed_width(heading[1], 90)
     lines = [row(*heading, None, label("LAST HIT", role="caption"), 80)]
     for drum_row in input_view.rows:
         learning = input_view.learning == drum_row.drum.name
         name = label(drum_row.drum.label, role="bold")
-        name.setFixedWidth(120)
+        fixed_width(name, 120)
         key = button(
             drum_row.key or "—", partial(input_setup.on_key, drum_row.drum.name), role="pad"
         )
-        key.setFixedWidth(90)
+        fixed_width(key, 90)
         if learning:
             notes = [label("Hit the pad or key now…", role="badge")]
         else:
@@ -130,9 +131,9 @@ def drum_table(input_setup, input_view, meters):
                 for pitch in drum_row.pitches
             ]
         bar = percent_bar(input_setup.theme, 0, input_setup.theme.accent)
-        bar.setFixedWidth(110)
+        fixed_width(bar, 110)
         value = label("", role="small")
-        value.setFixedWidth(26)
+        fixed_width(value, 26)
         meters[drum_row.drum.name] = bar, value
         action = button(
             "Cancel" if learning else "Learn",
@@ -143,7 +144,7 @@ def drum_table(input_setup, input_view, meters):
         )
         action.setObjectName("link")
         action.setAccessibleName(f"learn {drum_row.drum.name}")
-        action.setFixedWidth(64)
+        fixed_width(action, 64)
         lines.append(row(name, key, *notes, None, bar, value, action, spacing=6))
     return card(*lines, spacing=5)
 
@@ -234,7 +235,7 @@ def make_input(input_setup):
             spacing=12,
         )
         side = box(right)
-        side.setFixedWidth(360)
+        fixed_width(side, 360)
         columns = row(box(left), side, spacing=18)
         columns.setStretch(0, 1)
         layout.addLayout(columns)

@@ -5,6 +5,7 @@ from src.chart.drums import DRUM_BY_NAME
 from src.ui.free_grid import make_free_grid
 from src.ui.meter import make_meter
 from src.ui.plots import HistogramData, histogram, percent_bar
+from src.ui.scale import fixed_width
 from src.ui.theme import color_of_score
 from src.ui.widgets import (
     Choice,
@@ -136,7 +137,7 @@ def make_free_play(free_setup_ui):
         spacing=10,
     )
     side_box = box(side)
-    side_box.setFixedWidth(364)
+    fixed_width(side_box, 364)
     grid_card = column(
         row(
             label("YOUR HITS ON THE GRID", role="caption"),
@@ -190,7 +191,7 @@ def make_free_play(free_setup_ui):
         clear(drum_rows)
         for score in session_view.drum_scores:
             name = label(DRUM_BY_NAME[score.drum].label)
-            name.setFixedWidth(84)
+            fixed_width(name, 84)
             offset = label(f"{score.mean_offset * 1000:+.0f} ms", role="small")
             bar = percent_bar(theme, score.score, color_of_score(theme, score.score))
             drum_rows.addLayout(

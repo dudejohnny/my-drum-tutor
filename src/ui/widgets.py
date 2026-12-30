@@ -1,8 +1,8 @@
 import sys
-from dataclasses import make_dataclass
+from dataclasses import make_dataclass, replace
 
-from PySide6.QtCore import QPointF, QRectF, Qt
-from PySide6.QtGui import QColor, QPainter, QPainterPath, QPixmap, QTransform
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt
+from PySide6.QtGui import QColor, QIcon, QPainter, QPainterPath, QPixmap, QTransform
 from PySide6.QtWidgets import (
     QButtonGroup,
     QComboBox,
@@ -18,6 +18,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+from src.ui.scale import add_gap, on_scale, scaled
 
 Screen = make_dataclass(
     "Screen",
@@ -89,7 +91,7 @@ def fill(layout, items):
         if item is None:
             layout.addStretch()
         elif isinstance(item, int):
-            layout.addSpacing(item)
+            add_gap(layout, item)
         elif isinstance(item, QWidget):
             layout.addWidget(item)
         else:
@@ -97,18 +99,23 @@ def fill(layout, items):
     return layout
 
 
+def spaced(layout, *, spacing, margins=0):
+    def apply():
+        margin = scaled(margins)
+        layout.setContentsMargins(margin, margin, margin, margin)
+        layout.setSpacing(scaled(spacing))
+
+    return on_scale(layout, apply)
+
+
 def row(*items, spacing=8, margins=0):
     layout = QHBoxLayout()
-    layout.setContentsMargins(margins, margins, margins, margins)
-    layout.setSpacing(spacing)
-    return fill(layout, items)
+    return fill(spaced(layout, spacing=spacing, margins=margins), items)
 
 
 def column(*items, spacing=8, margins=0):
     layout = QVBoxLayout()
-    layout.setContentsMargins(margins, margins, margins, margins)
-    layout.setSpacing(spacing)
-    return fill(layout, items)
+    return fill(spaced(layout, spacing=spacing, margins=margins), items)
 
 
 def box(layout, *, role="bare"):
@@ -153,9 +160,7 @@ def segmented(segment_setup):
     widget = QWidget()
     widget.setObjectName("bare")
     group = QButtonGroup(widget)
-    layout = QHBoxLayout(widget)
-    layout.setContentsMargins(0, 0, 0, 0)
-    layout.setSpacing(2)
+    layout = spaced(QHBoxLayout(widget), spacing=2)
     for choice in segment_setup.choices:
         item = button(choice.label, role="segment")
         item.setCheckable(True)
@@ -176,11 +181,12 @@ def toggle(toggle_setup):
     widget.setChecked(toggle_setup.on)
     widget.setFocusPolicy(NO_FOCUS)
     widget.setCursor(Qt.CursorShape.PointingHandCursor)
-    widget.setFixedSize(36, 20)
+    on_scale(widget, lambda: widget.setFixedSize(scaled(36), scaled(20)))
 
     def paint(event):
         with QPainter(widget) as painter:
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.scale(widget.width() / 36, widget.height() / 20)
             painter.setPen(Qt.PenStyle.NoPen)
             on = widget.isChecked()
             painter.setBrush(QColor(theme.accent if on else theme.staff))
@@ -252,6 +258,15 @@ def avatar(avatar_request):
     return pixmap
 
 
+def with_icon(widget, draw, request, *, shown):
+    def apply():
+        drawn = draw(replace(request, size=scaled(request.size)))
+        widget.setIcon(QIcon(drawn))
+        widget.setIconSize(QSize(scaled(shown), scaled(shown)))
+
+    return on_scale(widget, apply)
+
+
 def gear_path():
     tooth = QPainterPath(QPointF(-8, -48))
     for x, y in [(8, -48), (12, -20), (-12, -20)]:
@@ -282,9 +297,13 @@ def gear(gear_request):
 def stars(count, theme, *, size=14):
     filled = f'<span style="color:{theme.late}">{"★" * count}</span>'
     empty = f'<span style="color:{theme.line}">{"★" * (3 - count)}</span>'
-    widget = label(f'<span style="font-size:{size}px">{filled}{empty}</span>')
+    widget = label()
     widget.setTextFormat(Qt.TextFormat.RichText)
-    return widget
+
+    def apply():
+        widget.setText(f'<span style="font-size:{scaled(size)}px">{filled}{empty}</span>')
+
+    return on_scale(widget, apply)
 
 
 def clock_text(seconds):

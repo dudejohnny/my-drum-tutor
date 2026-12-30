@@ -3,6 +3,7 @@ from functools import partial
 
 from src.ui.chart_fixes import FixPanelSetup, fix_list
 from src.ui.chart_preview import ChartPreviewSetup, make_chart_preview
+from src.ui.scale import fixed_width
 from src.ui.song_form import (
     FormSetup,
     drums_card,
@@ -73,7 +74,7 @@ def make_workbench(workbench_setup):
 
     def panel(layout, width):
         area = scroll(box(layout))
-        area.setFixedWidth(width)
+        fixed_width(area, width)
         return area
 
     top = box(

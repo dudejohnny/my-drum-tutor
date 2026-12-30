@@ -12,6 +12,7 @@ from src.profile import open_profile
 from src.startup import install_content, open_library
 from src.store import settings
 from src.store.model import WindowPlace
+from src.ui.scale import ScaleRequest, WindowSize, current_scale, rescale, scale_for, set_scale
 from src.ui.shell import ShellSetup, Tick, make_shell
 from src.ui.theme import ThemeRequest, style_sheet, theme_named
 
@@ -63,9 +64,20 @@ def open_app(app_setup):
     def theme():
         return theme_named(profile.preferences().theme, system_dark=system_is_dark())
 
+    def wanted_scale():
+        window_size = WindowSize(shell.window.width(), shell.window.height())
+        return scale_for(ScaleRequest(window_size, profile.preferences().interface_scale))
+
+    def on_resize():
+        if wanted_scale() != current_scale():
+            style()
+
     def style():
-        request = ThemeRequest(theme(), profile.preferences().interface_scale)
+        scale = wanted_scale()
+        set_scale(scale)
+        request = ThemeRequest(theme(), 100 * scale.interface)
         QApplication.instance().setStyleSheet(style_sheet(request))
+        rescale(shell.window)
 
     def go(target):
         nonlocal route
@@ -112,7 +124,7 @@ def open_app(app_setup):
         if outcome.problem:
             shell.toast(outcome.problem)
 
-    shell = make_shell(ShellSetup(on_tick, on_drop, on_close, on_action))
+    shell = make_shell(ShellSetup(on_tick, on_drop, on_close, on_action, on_resize))
     context = Context(
         places=places,
         profile=profile,
@@ -128,8 +140,10 @@ def open_app(app_setup):
     poll_timer = QTimer(shell.window)
     poll_timer.setInterval(POLL_MILLISECONDS)
     poll_timer.timeout.connect(poll)
+    window_place = settings.load_window(database)
+    shell.window.resize(window_place.width, window_place.height)
     style()
-    place_window(shell.window, settings.load_window(database))
+    place_window(shell.window, window_place)
     go(route)
     poll_timer.start()
     hints = QApplication.styleHints()

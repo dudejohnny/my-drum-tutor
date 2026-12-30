@@ -10,6 +10,7 @@ from src.ui.plots import (
     month_plot,
     percent_bar,
 )
+from src.ui.scale import fixed_width
 from src.ui.theme import color_of_score
 from src.ui.widgets import (
     Screen,
@@ -54,9 +55,9 @@ WeakRow = make_dataclass(
 def weak_line(statistics_setup, weak_row):
     theme = statistics_setup.theme
     name = label(weak_row.name)
-    name.setFixedWidth(190)
+    fixed_width(name, 190)
     value = label(f"{weak_row.score:.0f}%", role="dim")
-    value.setFixedWidth(40)
+    fixed_width(value, 40)
     color = color_of_score(theme, weak_row.score)
     items = [name, percent_bar(theme, weak_row.score, color), value]
     if weak_row.action:
