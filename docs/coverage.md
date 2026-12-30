@@ -30,10 +30,10 @@ tried by a person with a real kit, by ear, on Windows or on an Intel Mac.
 | PR-6d | `notation/rhythm.py` | test notation (triplets, sextuplets); screen |
 | PR-6e | `chart/ornaments.py`, `judging/` | test `chart/test_derive.py`, `judging`, `notation/test_rolls.py` |
 | PR-7 | `notation/full.py`, `heads.py` | test (both styles); screen |
-| PR-8, 9 | `pages/practice.py`, `ui/practice.py` | test `ui/test_practice.py`; screen |
+| PR-8, 9 | `pages/practice.py`, `pages/practice_live.py`, `ui/practice.py` | test `ui/test_practice.py`; screen |
 | PR-10 | `session/practice.py`, `ui/practice.py` | test (25 to 200% clamp); buttons, slider, typing: screen |
 | PR-11 | `chart/midi_reader.py` | test `chart/test_midi.py` (warning) |
-| PR-12, 13 | `session/`, `pages/practice.py` | test session, `ui/test_results.py`; clicking two bars: code |
+| PR-12, 13 | `session/`, `pages/practice.py` | test session, `ui/test_results.py`; clicking two bars: test `ui/test_everyday_actions.py` |
 | PR-13a | `session/plan.py`, `audio/mixer.py` | test `audio`, `session` |
 | PR-13b | `session/practice.py` | test `ui/test_end_to_end.py` (loop) |
 | PR-14 | `session/plan.py`, `audio/click_*.py` | test (accent, toggle); volume: test settings; heard: NOT VERIFIED |
@@ -45,7 +45,7 @@ tried by a person with a real kit, by ear, on Windows or on an Intel Mac.
 | PR-21 | `ui/practice.py`, `ui/meter.py` | screen practice |
 | PR-21a | `pages/practice.py`, `ui/chart_view.py` | test (extras judged); drawing: screen |
 | PR-21b | `pages/practice.py` | test `ui/test_practice_controls.py` (appears and fades) |
-| PR-22 | `ui/kit_view.py` | test (keys reach the screen); lighting: code |
+| PR-22 | `ui/kit_view.py` | test (keys reach the screen; lighting: `ui/test_everyday_actions.py`) |
 | PR-23, 25 | `session/practice.py` | test session, `ui/test_practice.py` |
 | PR-26, 27, 28 | `session/free_play.py`, `judging/grid.py`, `pages/free_play.py` | test `ui/test_free_play.py`, session |
 
@@ -55,7 +55,7 @@ tried by a person with a real kit, by ear, on Windows or on an Intel Mac.
 | --- | --- | --- |
 | CA-1, 2 | `pages/catalog.py`, `ui/catalog.py` | test `ui/test_catalog.py`; screen |
 | CA-3 | `ui/catalog.py` | test (search, filters, sort, favourite) |
-| CA-4 | `ui/catalog.py`, `stats/` | screen; the weakest-section button: code |
+| CA-4 | `ui/catalog.py`, `stats/` | screen; the weakest-section button: test `ui/test_everyday_actions.py` |
 | CA-5 | `content/` | test `content/test_content.py` |
 | CA-5b | `content/` | 20 beats, 12 rudiments, 3 songs (test). **Not yet approved by Johnny**; never listened to |
 | CA-5c | `content/` | test `content` |
@@ -67,7 +67,7 @@ tried by a person with a real kit, by ear, on Windows or on an Intel Mac.
 | CA-10, 10a | `chart/derive.py`, `pages/chart_editing.py` | test derive, `ui/test_import.py` |
 | CA-10b | `chart/checks.py` | test `chart` |
 | CA-10c | `chart/derive.py`, `ui/chart_fixes.py` | test derive, `ui/test_import.py` |
-| CA-11 | `store/songs.py`, `pages/catalog.py` | test `store`; the confirmation: code |
+| CA-11 | `store/songs.py`, `pages/catalog.py` | test `store`; the confirmation: `ui/test_everyday_actions.py` |
 | CA-12 | `audio/decode.py`, `backing_*.py` | test `audio/test_backing.py` (MP3, MIDI); FLAC, M4A, OGG NOT VERIFIED |
 | CA-13 | `pages/align.py`, `ui/align.py` | test `ui/test_align.py`; by ear NOT VERIFIED |
 | CA-14 | `audio/backing_audio.py` | test (note positions at 25 to 200%); sound quality NOT VERIFIED |
@@ -112,12 +112,12 @@ tried by a person with a real kit, by ear, on Windows or on an Intel Mac.
 | ST-9 | `pages/calibrating.py` | test with simulated 30 ms delay; with real hardware NOT VERIFIED |
 | ST-11 | Audio page, `audio/output_device.py` | test (simulated); reopening the real default, silently: run by hand |
 | ST-12 | Audio page | test `ui/test_settings_pages.py`; heard: NOT VERIFIED |
-| ST-13, 13a | `devices.py` | test calibration keys; app silent in module mode: code |
+| ST-13, 13a | `devices.py` | test calibration keys; app silent in module mode: `ui/test_everyday_actions.py` |
 | ST-14 | `audio/kit_*.py`, `click_*.py` | test settings and distinct sounds; by ear NOT VERIFIED |
 | ST-15 | `ui/theme.py` | test; screen; following a system change: code |
 | ST-16 | `app.py`, Display page | test sizes and stored window; real full screen NOT VERIFIED |
 | ST-17, 18, 19 | Display page | test `ui/test_settings_pages.py`, `ui/test_chart_view.py` |
-| ST-22 | `store/archive.py`, Library page | test `store`, `ui/test_users_and_library.py`; moving from the page: code |
+| ST-22 | `store/archive.py`, Library page | test `store`, `ui/test_users_and_library.py`; moving from the page: `ui/test_everyday_actions.py` |
 | ST-23 | `inputs/mapping.py`, `ui/shell.py` | test (no clash, reserved keys); Ctrl shows as Cmd on Mac |
 | ST-25 | settings pages | test (audio, display); input page reset: code |
 
@@ -161,6 +161,6 @@ frames are offscreen; the callback figures are on the default output with every 
 
 ## Known limits
 
-- With no usable audio output at all, the app retries every second while nothing plays, and each
-  try blocks the window for about 0.36 s.
+- With no usable audio output at all, the app retries every ten seconds while nothing plays, and
+  each try blocks the window for about 0.36 s.
 - Spin boxes and combo boxes have the plain Fusion arrows.

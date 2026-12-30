@@ -51,6 +51,7 @@ Devices = make_dataclass(
 
 KEYBOARD_VELOCITY = 100
 STALE_SECONDS = 0.5
+POLLS_BETWEEN_TRIES = 10
 AUDIO_LOST = "The audio output stopped. Reconnect it, or choose another one in Settings."
 MIDI_LOST = "The MIDI device was disconnected. Plug it back in to carry on."
 
@@ -79,6 +80,7 @@ def open_devices(device_setup):
     losses = []
     unreported = []
     audio_down = False
+    polls_to_wait = 0
 
     def midi_name():
         return midi_port.status().name if midi_port else profile.input().device
@@ -149,11 +151,13 @@ def open_devices(device_setup):
             note_loss(AUDIO_LOST)
 
     def reopen_audio():
-        nonlocal audio_down
+        nonlocal audio_down, polls_to_wait
         rolling = bool(engine.segments) and engine.segments[-1].rolling
-        if audio_down or (engine.problem() and not rolling):
+        polls_to_wait = max(0, polls_to_wait - 1)
+        if audio_down or (engine.problem() and not rolling and not polls_to_wait):
             switch_output(profile.audio().output)
             audio_down = False
+            polls_to_wait = POLLS_BETWEEN_TRIES
 
     def poll_midi():
         connected = midi_port.status().connected

@@ -614,5 +614,5 @@ Where the code differs from the text above, beyond the corrections made in place
 | Free play | Tempo, meter and grid change only while stopped |
 | History | Free-play sessions are listed read-only |
 | Dynamics ranges | Two values set by the calibration wizard, not a two-handled slider |
-| Watchdog | A missing output is retried only while nothing plays, so silent practice is not interrupted |
+| Watchdog | A missing output is retried every ten seconds, and only while nothing plays, so silent practice is not interrupted |
 

@@ -1,10 +1,15 @@
 import pytest
 import rtmidi2
 
+from src.app import AppSetup, application, open_app
+from src.audio import output_silent
 from src.context import PracticeRoute, Route
 from src.inputs import midi_device
+from src.outcome import Outcome
+from src.plugs import PLUGS
 from src.store import songs
 from src.store.model import NewSong
+from src.store.paths import places_from_environment
 from tests.support.play import shows, toast_text
 
 
@@ -89,3 +94,20 @@ def test_damaged_audio_plays_without_backing_and_says_so(harness, tmp_path):
     songs.attach_audio(library, NewSong(loaded.details, b"", broken))
     start_run(harness)
     assert shows(harness, "audio")
+
+
+def test_a_missing_output_is_tried_again_only_now_and_then(home, monkeypatch):
+    tries = []
+
+    def no_output(output_request, fill):
+        tries.append(output_request)
+        return Outcome(None, "No audio output was found.")
+
+    places = places_from_environment()
+    open_fallback = output_silent.open_output
+    application()
+    app = open_app(AppSetup(places, no_output, open_fallback, PLUGS))
+    for _ in range(12):
+        assert app.context.devices.poll()
+    app.close()
+    assert len(tries) == 3
