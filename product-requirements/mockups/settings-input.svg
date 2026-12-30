@@ -1,0 +1,185 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<rect width="1440" height="900" fill="#F4F5F8"/>
+<rect x="0.0" y="0.0" width="220.0" height="900.0" rx="0" fill="#FFFFFF"/>
+<line x1="220.0" y1="0.0" x2="220.0" y2="900.0" stroke="#D5D9E2" stroke-width="1" stroke-linecap="butt"/>
+<path d="M 30 30 L 22 36 L 30 42" stroke="#5D6577" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="40.0" y="41.0" font-size="16" fill="#161A22" font-weight="700" text-anchor="start">Settings</text>
+<rect x="12.0" y="76.0" width="196.0" height="32.0" rx="8" fill="#ECEEF3"/>
+<text x="28.0" y="97.0" font-size="13" fill="#161A22" font-weight="600" text-anchor="start">Input &amp; mapping</text>
+<text x="28.0" y="133.0" font-size="13" fill="#5D6577" font-weight="400" text-anchor="start">Audio output</text>
+<text x="28.0" y="169.0" font-size="13" fill="#5D6577" font-weight="400" text-anchor="start">Display</text>
+<text x="28.0" y="205.0" font-size="13" fill="#5D6577" font-weight="400" text-anchor="start">Users</text>
+<text x="28.0" y="241.0" font-size="13" fill="#5D6577" font-weight="400" text-anchor="start">Library &amp; data</text>
+<text x="28.0" y="277.0" font-size="13" fill="#5D6577" font-weight="400" text-anchor="start">Shortcuts</text>
+<text x="28.0" y="313.0" font-size="13" fill="#5D6577" font-weight="400" text-anchor="start">About</text>
+<text x="252.0" y="50.0" font-size="24" fill="#161A22" font-weight="700" text-anchor="start">Input &amp; mapping</text>
+<text x="252.0" y="74.0" font-size="13" fill="#5D6577" font-weight="400" text-anchor="start">Choose how you play and which pad or key triggers each drum.</text>
+<rect x="252.0" y="96.0" width="700.0" height="126.0" rx="12" fill="#FFFFFF" stroke="#D5D9E2" stroke-width="1"/>
+<text x="272.0" y="126.0" font-size="13" fill="#5D6577" font-weight="400" text-anchor="start">Play with</text>
+<rect x="402.0" y="108.0" width="330.0" height="30.0" rx="8" fill="#ECEEF3"/>
+<text x="457.0" y="128.0" font-size="12" fill="#5D6577" font-weight="500" text-anchor="middle">Keyboard</text>
+<rect x="514.0" y="110.0" width="106.0" height="26.0" rx="6" fill="#6243D9"/>
+<text x="567.0" y="128.0" font-size="12" fill="#FFFFFF" font-weight="600" text-anchor="middle">MIDI device</text>
+<text x="677.0" y="128.0" font-size="12" fill="#5D6577" font-weight="500" text-anchor="middle">Both</text>
+<text x="272.0" y="170.0" font-size="13" fill="#5D6577" font-weight="400" text-anchor="start">MIDI device</text>
+<rect x="402.0" y="150.0" width="330.0" height="32.0" rx="8" fill="#FFFFFF" stroke="#D5D9E2" stroke-width="1"/>
+<text x="416.0" y="171.0" font-size="13" fill="#161A22" font-weight="500" text-anchor="start">Roland TD-17 (USB)</text>
+<path d="M 710 163 l 5 5 l 5 -5" stroke="#5D6577" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="752.0" cy="166.0" r="5" fill="#00844F"/>
+<text x="764.0" y="171.0" font-size="12" fill="#00844F" font-weight="500" text-anchor="start">Connected · receiving</text>
+<text x="272.0" y="206.0" font-size="13" fill="#5D6577" font-weight="400" text-anchor="start">Kit preset</text>
+<text x="402.0" y="206.0" font-size="13" fill="#161A22" font-weight="500" text-anchor="start">Roland TD series</text>
+<text x="528.0" y="206.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="start">Change…</text>
+<text x="612.0" y="206.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="start">Save as preset…</text>
+<rect x="252.0" y="238.0" width="700.0" height="630.0" rx="12" fill="#FFFFFF" stroke="#D5D9E2" stroke-width="1"/>
+<text x="272.0" y="268.0" font-size="10" fill="#9AA1B1" font-weight="600" text-anchor="start">DRUM</text>
+<text x="442.0" y="268.0" font-size="10" fill="#9AA1B1" font-weight="600" text-anchor="start">KEYBOARD</text>
+<text x="552.0" y="268.0" font-size="10" fill="#9AA1B1" font-weight="600" text-anchor="start">MIDI NOTES</text>
+<text x="722.0" y="268.0" font-size="10" fill="#9AA1B1" font-weight="600" text-anchor="start">LAST HIT</text>
+<text x="862.0" y="268.0" font-size="10" fill="#9AA1B1" font-weight="600" text-anchor="start"></text>
+<line x1="252.0" y1="280.0" x2="952.0" y2="280.0" stroke="#D5D9E2" stroke-width="1" stroke-linecap="butt"/>
+<text x="272.0" y="311.0" font-size="14" fill="#161A22" font-weight="600" text-anchor="start">Kick</text>
+<rect x="442.0" y="292.0" width="64.0" height="28.0" rx="6" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1"/>
+<text x="474.0" y="311.0" font-size="12" fill="#161A22" font-weight="600" text-anchor="middle">Space</text>
+<rect x="552.0" y="294.0" width="28.8" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="566.4" y="310.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">36</text>
+<rect x="722.0" y="303.0" width="110.0" height="6.0" rx="3" fill="#ECEEF3"/>
+<text x="932.0" y="311.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="end">Learn</text>
+<line x1="252.0" y1="332.0" x2="952.0" y2="332.0" stroke="#ECEEF3" stroke-width="1" stroke-linecap="butt"/>
+<text x="272.0" y="363.0" font-size="14" fill="#161A22" font-weight="600" text-anchor="start">Snare</text>
+<rect x="442.0" y="344.0" width="64.0" height="28.0" rx="6" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1"/>
+<text x="474.0" y="363.0" font-size="12" fill="#161A22" font-weight="600" text-anchor="middle">F</text>
+<rect x="552.0" y="346.0" width="28.8" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="566.4" y="362.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">38</text>
+<rect x="586.8" y="346.0" width="67.0" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="620.3" y="362.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">40 (rim)</text>
+<rect x="722.0" y="355.0" width="110.0" height="6.0" rx="3" fill="#ECEEF3"/>
+<rect x="722.0" y="355.0" width="90.2" height="6.0" rx="3" fill="#00844F"/>
+<text x="840.0" y="362.0" font-size="10" fill="#5D6577" font-weight="400" text-anchor="start">104</text>
+<text x="932.0" y="363.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="end">Learn</text>
+<line x1="252.0" y1="384.0" x2="952.0" y2="384.0" stroke="#ECEEF3" stroke-width="1" stroke-linecap="butt"/>
+<text x="272.0" y="415.0" font-size="14" fill="#161A22" font-weight="600" text-anchor="start">Hi-hat closed</text>
+<rect x="442.0" y="396.0" width="64.0" height="28.0" rx="6" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1"/>
+<text x="474.0" y="415.0" font-size="12" fill="#161A22" font-weight="600" text-anchor="middle">J</text>
+<rect x="552.0" y="398.0" width="28.8" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="566.4" y="414.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">42</text>
+<rect x="586.8" y="398.0" width="28.8" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="601.1" y="414.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">22</text>
+<rect x="722.0" y="407.0" width="110.0" height="6.0" rx="3" fill="#ECEEF3"/>
+<text x="932.0" y="415.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="end">Learn</text>
+<line x1="252.0" y1="436.0" x2="952.0" y2="436.0" stroke="#ECEEF3" stroke-width="1" stroke-linecap="butt"/>
+<text x="272.0" y="467.0" font-size="14" fill="#161A22" font-weight="600" text-anchor="start">Hi-hat open</text>
+<rect x="442.0" y="448.0" width="64.0" height="28.0" rx="6" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1"/>
+<text x="474.0" y="467.0" font-size="12" fill="#161A22" font-weight="600" text-anchor="middle">K</text>
+<rect x="552.0" y="450.0" width="28.8" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="566.4" y="466.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">46</text>
+<rect x="586.8" y="450.0" width="28.8" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="601.1" y="466.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">26</text>
+<rect x="722.0" y="459.0" width="110.0" height="6.0" rx="3" fill="#ECEEF3"/>
+<text x="932.0" y="467.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="end">Learn</text>
+<line x1="252.0" y1="488.0" x2="952.0" y2="488.0" stroke="#ECEEF3" stroke-width="1" stroke-linecap="butt"/>
+<text x="272.0" y="519.0" font-size="14" fill="#161A22" font-weight="600" text-anchor="start">Hi-hat pedal</text>
+<rect x="442.0" y="500.0" width="64.0" height="28.0" rx="6" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1"/>
+<text x="474.0" y="519.0" font-size="12" fill="#161A22" font-weight="600" text-anchor="middle">—</text>
+<rect x="552.0" y="502.0" width="28.8" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="566.4" y="518.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">44</text>
+<rect x="722.0" y="511.0" width="110.0" height="6.0" rx="3" fill="#ECEEF3"/>
+<text x="932.0" y="519.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="end">Learn</text>
+<line x1="252.0" y1="540.0" x2="952.0" y2="540.0" stroke="#ECEEF3" stroke-width="1" stroke-linecap="butt"/>
+<text x="272.0" y="571.0" font-size="14" fill="#161A22" font-weight="600" text-anchor="start">Tom 1</text>
+<rect x="442.0" y="552.0" width="64.0" height="28.0" rx="6" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1"/>
+<text x="474.0" y="571.0" font-size="12" fill="#161A22" font-weight="600" text-anchor="middle">D</text>
+<rect x="552.0" y="554.0" width="28.8" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="566.4" y="570.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">48</text>
+<rect x="722.0" y="563.0" width="110.0" height="6.0" rx="3" fill="#ECEEF3"/>
+<text x="932.0" y="571.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="end">Learn</text>
+<line x1="252.0" y1="592.0" x2="952.0" y2="592.0" stroke="#ECEEF3" stroke-width="1" stroke-linecap="butt"/>
+<text x="272.0" y="623.0" font-size="14" fill="#161A22" font-weight="600" text-anchor="start">Tom 2</text>
+<rect x="442.0" y="604.0" width="64.0" height="28.0" rx="6" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1"/>
+<text x="474.0" y="623.0" font-size="12" fill="#161A22" font-weight="600" text-anchor="middle">S</text>
+<rect x="552.0" y="606.0" width="28.8" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="566.4" y="622.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">45</text>
+<rect x="722.0" y="615.0" width="110.0" height="6.0" rx="3" fill="#ECEEF3"/>
+<text x="932.0" y="623.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="end">Learn</text>
+<line x1="252.0" y1="644.0" x2="952.0" y2="644.0" stroke="#ECEEF3" stroke-width="1" stroke-linecap="butt"/>
+<text x="272.0" y="675.0" font-size="14" fill="#161A22" font-weight="600" text-anchor="start">Floor tom</text>
+<rect x="442.0" y="656.0" width="64.0" height="28.0" rx="6" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1"/>
+<text x="474.0" y="675.0" font-size="12" fill="#161A22" font-weight="600" text-anchor="middle">A</text>
+<rect x="552.0" y="658.0" width="28.8" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="566.4" y="674.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">43</text>
+<rect x="722.0" y="667.0" width="110.0" height="6.0" rx="3" fill="#ECEEF3"/>
+<text x="932.0" y="675.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="end">Learn</text>
+<line x1="252.0" y1="696.0" x2="952.0" y2="696.0" stroke="#ECEEF3" stroke-width="1" stroke-linecap="butt"/>
+<rect x="253.0" y="697.0" width="698.0" height="50.0" rx="0" fill="#6243D9" opacity="0.08"/>
+<text x="272.0" y="727.0" font-size="14" fill="#161A22" font-weight="600" text-anchor="start">Crash</text>
+<rect x="442.0" y="708.0" width="64.0" height="28.0" rx="6" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1"/>
+<text x="474.0" y="727.0" font-size="12" fill="#161A22" font-weight="600" text-anchor="middle">L</text>
+<rect x="552.0" y="708.0" width="150.0" height="28.0" rx="6" fill="#FFFFFF" stroke="#6243D9" stroke-width="1.5"/>
+<text x="564.0" y="727.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="start">Hit the pad now…</text>
+<rect x="722.0" y="719.0" width="110.0" height="6.0" rx="3" fill="#ECEEF3"/>
+<text x="932.0" y="727.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="end">Cancel</text>
+<line x1="252.0" y1="748.0" x2="952.0" y2="748.0" stroke="#ECEEF3" stroke-width="1" stroke-linecap="butt"/>
+<text x="272.0" y="779.0" font-size="14" fill="#161A22" font-weight="600" text-anchor="start">Ride</text>
+<rect x="442.0" y="760.0" width="64.0" height="28.0" rx="6" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1"/>
+<text x="474.0" y="779.0" font-size="12" fill="#161A22" font-weight="600" text-anchor="middle">H</text>
+<rect x="552.0" y="762.0" width="28.8" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="566.4" y="778.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">51</text>
+<rect x="586.8" y="762.0" width="73.4" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="623.5" y="778.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">59 (edge)</text>
+<rect x="722.0" y="771.0" width="110.0" height="6.0" rx="3" fill="#ECEEF3"/>
+<text x="932.0" y="779.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="end">Learn</text>
+<line x1="252.0" y1="800.0" x2="952.0" y2="800.0" stroke="#ECEEF3" stroke-width="1" stroke-linecap="butt"/>
+<text x="272.0" y="831.0" font-size="14" fill="#161A22" font-weight="600" text-anchor="start">Ride bell</text>
+<rect x="442.0" y="812.0" width="64.0" height="28.0" rx="6" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1"/>
+<text x="474.0" y="831.0" font-size="12" fill="#161A22" font-weight="600" text-anchor="middle">;</text>
+<rect x="552.0" y="814.0" width="28.8" height="24.0" rx="12.0" fill="#ECEEF3"/>
+<text x="566.4" y="830.0" font-size="11" fill="#161A22" font-weight="500" text-anchor="middle">53</text>
+<rect x="722.0" y="823.0" width="110.0" height="6.0" rx="3" fill="#ECEEF3"/>
+<text x="932.0" y="831.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="end">Learn</text>
+<line x1="252.0" y1="852.0" x2="952.0" y2="852.0" stroke="#ECEEF3" stroke-width="1" stroke-linecap="butt"/>
+<text x="272.0" y="856.0" font-size="11" fill="#9AA1B1" font-weight="400" text-anchor="start"></text>
+<rect x="980.0" y="96.0" width="430.0" height="380.0" rx="12" fill="#FFFFFF" stroke="#D5D9E2" stroke-width="1"/>
+<text x="1000.0" y="126.0" font-size="15" fill="#161A22" font-weight="700" text-anchor="start">Your kit</text>
+<text x="1000.0" y="146.0" font-size="12" fill="#5D6577" font-weight="400" text-anchor="start">Hit a pad to see it light up. Click one to remap it.</text>
+<circle cx="1065.0" cy="240.0" r="50" fill="#6243D9" stroke="#6243D9" stroke-width="1.5" opacity="0.9"/>
+<text x="1065.0" y="244.0" font-size="11" fill="#FFFFFF" font-weight="600" text-anchor="middle">Crash</text>
+<circle cx="1325.0" cy="250.0" r="54" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1.5"/>
+<text x="1325.0" y="254.0" font-size="11" fill="#5D6577" font-weight="600" text-anchor="middle">Ride</text>
+<circle cx="1045.0" cy="350.0" r="38" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1.5"/>
+<text x="1045.0" y="354.0" font-size="11" fill="#5D6577" font-weight="600" text-anchor="middle">HH</text>
+<circle cx="1125.0" cy="380.0" r="42" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1.5"/>
+<text x="1125.0" y="384.0" font-size="11" fill="#5D6577" font-weight="600" text-anchor="middle">Snare</text>
+<circle cx="1155.0" cy="270.0" r="34" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1.5"/>
+<text x="1155.0" y="274.0" font-size="11" fill="#5D6577" font-weight="600" text-anchor="middle">Tom 1</text>
+<circle cx="1235.0" cy="270.0" r="34" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1.5"/>
+<text x="1235.0" y="274.0" font-size="11" fill="#5D6577" font-weight="600" text-anchor="middle">Tom 2</text>
+<circle cx="1290.0" cy="380.0" r="46" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1.5"/>
+<text x="1290.0" y="384.0" font-size="11" fill="#5D6577" font-weight="600" text-anchor="middle">Floor</text>
+<circle cx="1195.0" cy="340.0" r="30" fill="#ECEEF3" stroke="#D5D9E2" stroke-width="1.5"/>
+<text x="1195.0" y="344.0" font-size="11" fill="#5D6577" font-weight="600" text-anchor="middle">Kick</text>
+<rect x="980.0" y="492.0" width="430.0" height="176.0" rx="12" fill="#FFFFFF" stroke="#D5D9E2" stroke-width="1"/>
+<text x="1000.0" y="522.0" font-size="15" fill="#161A22" font-weight="700" text-anchor="start">Timing calibration</text>
+<text x="1000.0" y="544.0" font-size="12" fill="#5D6577" font-weight="400" text-anchor="start">Play along to 8 clicks so scoring matches what you hear.</text>
+<text x="1000.0" y="592.0" font-size="26" fill="#161A22" font-weight="700" text-anchor="start">12 ms</text>
+<text x="1090.0" y="592.0" font-size="12" fill="#5D6577" font-weight="400" text-anchor="start">input + audio offset</text>
+<rect x="1000.0" y="612.0" width="250.0" height="6.0" rx="3" fill="#ECEEF3"/>
+<rect x="1000.0" y="612.0" width="30.0" height="6.0" rx="3" fill="#00844F"/>
+<rect x="1270.0" y="572.0" width="120.0" height="36.0" rx="8" fill="#6243D9"/>
+<text x="1330.0" y="595.0" font-size="13" fill="#FFFFFF" font-weight="600" text-anchor="middle">Calibrate…</text>
+<text x="1000.0" y="646.0" font-size="11" fill="#9AA1B1" font-weight="400" text-anchor="start">Last calibrated 28 Dec with Built-in Output</text>
+<rect x="980.0" y="684.0" width="430.0" height="184.0" rx="12" fill="#FFFFFF" stroke="#D5D9E2" stroke-width="1"/>
+<text x="1000.0" y="714.0" font-size="15" fill="#161A22" font-weight="700" text-anchor="start">Where my drums sound</text>
+<rect x="1000.0" y="728.0" width="390.0" height="30.0" rx="8" fill="#ECEEF3"/>
+<rect x="1002.0" y="730.0" width="193.0" height="26.0" rx="6" fill="#6243D9"/>
+<text x="1098.0" y="748.0" font-size="12" fill="#FFFFFF" font-weight="600" text-anchor="middle">Kit module</text>
+<text x="1292.0" y="748.0" font-size="12" fill="#5D6577" font-weight="500" text-anchor="middle">This app</text>
+<text x="1000.0" y="778.0" font-size="11" fill="#9AA1B1" font-weight="400" text-anchor="start">The app stays silent for your own hits. Remembered per device.</text>
+<text x="1000.0" y="808.0" font-size="13" fill="#161A22" font-weight="600" text-anchor="start">Dynamics</text>
+<text x="1390.0" y="808.0" font-size="12" fill="#6243D9" font-weight="600" text-anchor="end">Calibrate…</text>
+<rect x="1000.0" y="822.0" width="106.2" height="10.0" rx="3" fill="#2360CA" opacity="0.75"/>
+<text x="1054.6" y="850.0" font-size="11" fill="#5D6577" font-weight="400" text-anchor="middle">ghost</text>
+<rect x="1109.2" y="822.0" width="168.6" height="10.0" rx="3" fill="#00844F" opacity="0.75"/>
+<text x="1195.0" y="850.0" font-size="11" fill="#5D6577" font-weight="400" text-anchor="middle">normal</text>
+<rect x="1280.8" y="822.0" width="106.2" height="10.0" rx="3" fill="#BC6200" opacity="0.75"/>
+<text x="1335.4" y="850.0" font-size="11" fill="#5D6577" font-weight="400" text-anchor="middle">accent</text>
+</svg>
