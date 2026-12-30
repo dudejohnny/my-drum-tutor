@@ -105,6 +105,6 @@ def player_for(context, play_request):
             level_of=devices.level_of,
             save_run=play_request.save_run,
             save_time=play_request.save_time,
-            lost_device=lambda: None,
+            lost_device=devices.watch(),
         )
     )

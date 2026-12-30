@@ -5,7 +5,9 @@ from threading import Event, Thread
 from src.audio.model import FillRequest, OutputPort
 from src.outcome import Outcome
 
-SteppedPort = make_dataclass("SteppedPort", ["port", "advance"], frozen=True, slots=True)
+SteppedPort = make_dataclass(
+    "SteppedPort", ["port", "advance", "stall"], frozen=True, slots=True
+)
 
 BLOCK = 128
 RATE = 48000
@@ -49,4 +51,9 @@ def open_stepped(output_request, fill):
             fill(FillRequest(frames, rendered / rate))
             rendered += frames
 
-    return SteppedPort(OutputPort(rate, now, lambda: None), advance)
+    def stall(seconds):
+        nonlocal rendered, wanted
+        rendered += round(seconds * rate)
+        wanted = rendered
+
+    return SteppedPort(OutputPort(rate, now, lambda: None), advance, stall)

@@ -1,5 +1,6 @@
 import sys
 import time
+from contextlib import suppress
 
 import sounddevice
 
@@ -40,6 +41,7 @@ def chosen_device(output_request):
 
 def open_output(output_request, fill):
     try:
+        refresh_outputs()
         device = chosen_device(output_request)
         if device is None:
             return Outcome(None, NO_OUTPUT)
@@ -68,7 +70,8 @@ def open_output(output_request, fill):
         return Outcome(None, NO_OUTPUT)
 
     def close():
-        stream.abort()
-        stream.close()
+        with suppress(*AUDIO_ERRORS):
+            stream.abort()
+            stream.close()
 
     return Outcome(OutputPort(device.rate, now, close))

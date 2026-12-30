@@ -10,6 +10,7 @@ from src.inputs import keyboard, midi_device
 from src.inputs.mapping import Mapping, default_keys, drum_for
 from src.inputs.model import InputRequest, Stroke
 from src.inputs.presets import BUILT_IN, preset_for
+from src.outcome import Outcome
 from src.session.player import velocity_gain
 from src.store.model import CalibrationKey
 
@@ -40,6 +41,7 @@ Devices = make_dataclass(
         "click_pcm",
         "output_name",
         "switch_output",
+        "watch",
         "close",
     ],
     frozen=True,
@@ -48,6 +50,9 @@ Devices = make_dataclass(
 )
 
 KEYBOARD_VELOCITY = 100
+STALE_SECONDS = 0.5
+AUDIO_LOST = "The audio output stopped. Reconnect it, or choose another one in Settings."
+MIDI_LOST = "The MIDI device was disconnected. Plug it back in to carry on."
 
 
 def preset_named(input_settings, name):
@@ -71,6 +76,9 @@ def open_devices(device_setup):
     strokes = deque(maxlen=256)
     midi_port = None
     mapping = None
+    losses = []
+    unreported = []
+    audio_down = False
 
     def midi_name():
         return midi_port.status().name if midi_port else profile.input().device
@@ -130,11 +138,53 @@ def open_devices(device_setup):
         build_mapping()
         warm()
 
-    def poll():
+    def note_loss(message):
+        losses.append(message)
+        unreported.append(message)
+
+    def check_audio():
+        nonlocal audio_down
+        if not audio_down and engine.now() - engine.last_callback() > STALE_SECONDS:
+            audio_down = True
+            note_loss(AUDIO_LOST)
+
+    def reopen_audio():
+        nonlocal audio_down
+        rolling = bool(engine.segments) and engine.segments[-1].rolling
+        if audio_down or (engine.problem() and not rolling):
+            switch_output(profile.audio().output)
+            audio_down = False
+
+    def poll_midi():
+        connected = midi_port.status().connected
         outcome = midi_port.poll()
         if outcome.value:
             build_mapping()
+        unplugged = connected and not midi_port.status().connected
+        if unplugged and profile.input().source != "keyboard":
+            note_loss(MIDI_LOST)
         return outcome
+
+    def poll():
+        outcome = poll_midi()
+        check_audio()
+        reopen_audio()
+        message = unreported.pop() if unreported else outcome.problem
+        unreported.clear()
+        return Outcome(outcome.value, message)
+
+    def watch():
+        seen = len(losses)
+
+        def lost():
+            nonlocal seen
+            check_audio()
+            if len(losses) == seen:
+                return None
+            seen = len(losses)
+            return losses[-1]
+
+        return lost
 
     def output_name():
         return profile.audio().output or "default"
@@ -181,5 +231,6 @@ def open_devices(device_setup):
         click_pcm=click_pcm,
         output_name=output_name,
         switch_output=switch_output,
+        watch=watch,
         close=close,
     )

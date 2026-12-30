@@ -99,7 +99,7 @@ def open_page(context, argument):
             calibration=devices.calibration,
             save_free=save_free,
             save_time=save_time,
-            lost_device=lambda: None,
+            lost_device=devices.watch(),
         )
     )
 
