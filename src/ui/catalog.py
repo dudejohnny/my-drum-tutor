@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from src.judging.score import stars_of
+from src.ui.header import user_button
 from src.ui.plots import LineData, line_plot, percent_bar
 from src.ui.theme import color_of_score
 from src.ui.widgets import (
@@ -338,16 +339,9 @@ def make_catalog(catalog_setup):
                 button(title, lambda name=name: catalog_setup.on_navigate(name), role="flat")
             )
         sidebar_layout.addStretch()
-        sidebar_layout.addWidget(label(f"Playing: {view.user.current.name}", role="bold"))
-        for user in view.user.users:
-            if user.id != view.user.current.id:
-                sidebar_layout.addWidget(
-                    button(
-                        f"Switch to {user.name}",
-                        lambda user=user: catalog_setup.on_switch_user(user),
-                        role="flat",
-                    )
-                )
+        user, show_user = user_button(catalog_setup.on_switch_user)
+        show_user(view.user)
+        sidebar_layout.addWidget(user)
         sidebar_layout.addWidget(rule())
         dot = theme.on_time if view.device.connected else theme.missed
         device = label(f'<span style="color:{dot}">●</span>  {view.device.name}', role="small")
