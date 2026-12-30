@@ -15,10 +15,17 @@ One shape is used everywhere something outside our control can fail: `Outcome(va
 
 ```
 src/
-  __main__.py            main(): calls app.run
-  app.py                 opens everything, plug tables, on_press, navigation, starts the UI
+  __main__.py            main(): picks the audio output, opens the app, runs Qt
+  app.py                 composition root: library, profile, devices, window, navigation
+  plugs.py               the one table of alternatives (notation, kit, click, backing)
+  context.py             what a screen gets: Context, Route, Memory
+  devices.py             engine, worker, keyboard, MIDI, sounds, loss of a device
+  profile.py             the current user and the stored settings
+  startup.py             open the library, install the built-in pieces
   outcome.py             Outcome
-  benchmark.py           callback gaps and frame times under load
+  benchmark.py           start-up, frame times and callback gaps under load
+  pages/                 one controller per screen, PAGES maps a route name to open_page;
+                         settings/ one controller per settings page
   chart/     drums.py model.py timing.py midi_reader.py derive.py ornaments.py checks.py midi_writer.py
   notation/  shapes.py rhythm.py layout.py glyphs.py full.py heads.py
   judging/   model.py matching.py timed.py waiting.py grid.py score.py trainer.py calibration.py
@@ -33,7 +40,9 @@ src/
   ui/        theme.py widgets.py plots.py painter.py chart_view.py song_map.py kit_view.py shell.py
              catalog.py practice.py summary.py trainer_setup.py results.py free_play.py
              import_preview.py align.py history.py statistics.py song_editor.py settings/*.py
-tests/       same folders, plus end_to_end/
+             header.py meter.py waveform.py workbench.py chart_fixes.py chart_preview.py
+             song_form.py free_grid.py dialogs.py
+tests/       same folders, and support/ with the stepped app harness
 ```
 
 **Import rule**, enforced by a test that reads the imports:
@@ -43,7 +52,7 @@ tests/       same folders, plus end_to_end/
   and `outcome.py`; `chart` readers and writers also `mido`. None of them imports numpy or Qt.
 - `store/model.py` holds every stored record, so `stats`, `session` and `ui` can use the records
   without touching the store. `ui` never imports other `store` files, `sounddevice` or `rtmidi2`.
-- Only `app.py` imports the alternatives of a plug point. One exception: `practice.py` holds
+- Only `plugs.py` imports the alternatives of a plug point. One exception: `practice.py` holds
   `JUDGES = {"play": timed, "listen": timed, "wait": waiting}`, since that is session logic.
 
 ## 2. chart
@@ -277,7 +286,7 @@ loop the weakest section if under 85; raise tempo if score >= 90 and below 100%;
 ```
 Pcm(samples, rate)                       array (frames, 2), read-only; one-shots float32, backing int16
 OutputPort(rate, now, close)             FillRequest(frames, moment): moment the first frame is heard
-Buses(backing, drums, hits, click)       gains 0 to 1; a muted bus is 0
+Buses(backing, drums, hits, click, count) gains 0 to 1; a muted bus is 0; count is the count-in
 Shot(frame, pcm, gain, bus)              frame counted from the start of the range
 Cue(tick, bus, drum, level, accented)    a Shot before it has a sound; made by session/plan.py
 Timeline(start, lead, length, gap, loops, range_start)
@@ -313,9 +322,12 @@ backing samples are scaled from int16 per block.
 
 `engine.py`: `open_engine(engine_setup) -> Engine(send, readings, segments, rate, now, switch, close,
 last_callback)`; `rate`, `now` and `last_callback` are functions. `switch(output_request)` is allowed
-only while halted: it closes the port, refreshes the device list, opens the new one and keeps the queue
-and the frame counter. If the rate changed, the player drops its renders and sounds. The watchdog
-pauses when the last callback is over 0.5 s old, then calls `switch` every second until it works. `send` puts on a `SimpleQueue`; `readings` and `segments` are `deque(maxlen=…)`.
+at any time: it closes the port, drops queued commands, halts the mixer, opens the new one and keeps
+the frame counter. `output_device.open_output` refreshes the device list first. Renders are cached by
+rate, so a changed rate renders again. `devices.watch()` gives each player a `lost_device()`: it
+reports once when the last callback is over 0.5 s old or a used MIDI device disappears. The
+one-second poll then reopens the output; while only the silent fallback runs, it retries when
+nothing is playing. `send` puts on a `SimpleQueue`; `readings` and `segments` are `deque(maxlen=…)`.
 `clock.py` (pure): `ClockLine(frame, moment, rate)`, `adapt(clock_line, reading)`: move 2% of the
 error; jump if the error is over 20 ms. `ClockView(clock_line, segments)`; `run_seconds(clock_view, moment)`: device frame at the
 moment, then the latest segment at or before it (bisect); a stopped segment returns its fixed place.
@@ -439,7 +451,7 @@ user, "Player 1".
 
 ## 9. session
 
-`plan.py` (pure): `RunPlan(chart, bar_range, bpm, start_bar, loops, gap_bars, count_in, mode)`,
+`plan.py` (pure): `RunPlan(chart, bar_range, bpm, start_bar, loops, gap_bars, count_in, mode, rate)`,
 `targets_for_pass(run_plan, pass_index)`, `pass_seconds`, `place_at(run_plan, run_seconds) ->
 Place(pass_index, tick)`, `timeline(timeline_input) -> Timeline`, `click_cues`, `drum_cues` (the player turns cues into
 shots), `count_in_beat(CountInInput(run_plan, start_at, run_seconds))`.
@@ -447,9 +459,10 @@ shots), `count_in_beat(CountInInput(run_plan, start_at, run_seconds))`.
 `practice.py` (pure):
 
 ```
-Practice(phase, run_plan, judging, run_at, passes, trainer, hits, played_seconds, message)
+Practice(options, phase, bpm, mode, loop, start_bar, run_plan, judging, run_at, start_at,
+         passes, trainer, hits, played_seconds, message)
 phase: stopped preparing count_in playing paused finished
-FrameInput(run_at, elapsed, settle, hits, backing_ready, lost_device)
+FrameInput(run_at, elapsed, settle, hits, backing_ready, lost_device)   lost_device: text or None
 Advance(practice, commands, saves)
 commands: Prepare(bpm) StartEngine(run_plan, start_at) HaltEngine()
 saves: SaveRun(practice) SavePracticeTime(seconds)
@@ -489,10 +502,11 @@ Every hit counts, except in the count-in. Calibration uses it with quarter notes
 
 ## 10. ui
 
-**Pattern.** Every screen is `make_x(x_setup) -> Screen(widget, show, frame)`. `x_setup` holds the
-theme and the intention callables of HLD section 6, nothing else. `show(view)` takes the screen's one
-view dataclass and updates the widgets; `frame()` runs every UI tick. `app.py` builds the views from the
-store and owns navigation: `go(Route(name, argument))`.
+**Pattern.** Every view is `make_x(x_setup)`, returning its widget with a `show(view)`. `x_setup` holds
+the theme and the intention callables of HLD section 6, nothing else. The controller in `pages/`
+builds the view from the store and returns `Screen(widget, show, frame, actions, close)`: `frame`
+runs every UI tick, `actions` answers shortcuts and `close` releases what the screen holds. `app.py`
+owns navigation: `context.go(Route(name, argument))`.
 
 | View | Fields |
 | --- | --- |
@@ -582,3 +596,23 @@ one place that touches the outside: `midi_reader`, `decode`, `archive`, `output_
 
 Tests run with `QT_QPA_PLATFORM=offscreen` and never touch the real library, set in `conftest.py`.
 The whole suite should stay under 60 seconds.
+
+## 14. As built
+
+Where the code differs from the text above, beyond the corrections made in place.
+
+| Topic | As built and why |
+| --- | --- |
+| Records | `ChartLine` also carries the previous bar and `RhythmEvent` its length, which beaming and rolls need |
+| Recipe | `recipe.mapping` stores only the user's overrides of the default mapping |
+| Stored runs | Extra hits are stored with the grades, with state `extra` |
+| Audio | Count-in clicks have their own bus, `count`, so muting the metronome keeps the count-in; lead shots are absolute frames; `BackingRequest.length` is in ticks |
+| Content | Snare rim uses pitch 40; rolls are written as cells; a flam or drag keeps the bar before it free |
+| Ornaments | A fix that changes a grace note regrades it as an ordinary note |
+| Import preview | Shows 8 bars a page, 2 per line, with paging, because 20 bars were unreadable at the window size. Align is offered after the song is added |
+| Catalog | No decorative waveform |
+| Free play | Tempo, meter and grid change only while stopped |
+| History | Free-play sessions are listed read-only |
+| Dynamics ranges | Two values set by the calibration wizard, not a two-handled slider |
+| Watchdog | A missing output is retried only while nothing plays, so silent practice is not interrupted |
+
