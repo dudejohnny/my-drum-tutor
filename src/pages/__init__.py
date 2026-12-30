@@ -1,6 +1,7 @@
 from src.pages import (
     align,
     catalog,
+    free_play,
     import_preview,
     practice,
     results,
@@ -16,4 +17,5 @@ PAGES = {
     "drop": import_preview.open_page,
     "editor": song_editor.open_page,
     "align": align.open_page,
+    "free": free_play.open_page,
 }
