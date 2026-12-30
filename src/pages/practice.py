@@ -269,6 +269,20 @@ def open_page(context, practice_route):
             loop = player.state().practice.loop
             context.go(Route("trainer", PracticeRoute(song_id, loop=loop)))
 
+    def open_settings():
+        current = player.state().practice
+        context.memory.settings_return = Route(
+            "practice",
+            PracticeRoute(
+                song_id,
+                mode=current.mode,
+                loop=current.loop,
+                bpm=None if current.trainer else current.bpm,
+                editing=practice_route.editing,
+            ),
+        )
+        context.go(Route("settings"))
+
     def results():
         if saved_record:
             context.go(Route("results", saved_record.id))
@@ -297,6 +311,7 @@ def open_page(context, practice_route):
         details.title,
         f"{details.artist} · {details.meter} · {len(chart.bars)} bars · "
         f"original {chart.bpm:.0f} BPM",
+        open_settings=open_settings,
     )
     header.show_best(best_text(runs, profile.preferences().strictness))
     practice_setup = PracticeSetup(
@@ -355,5 +370,6 @@ def open_page(context, practice_route):
         "trainer": open_trainer,
         "enter": results,
         "save_playing": export,
+        "settings": open_settings,
     }
     return Screen(screen.widget, frame=frame, actions=actions, close=player.close)

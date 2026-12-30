@@ -70,6 +70,8 @@ def open_app(app_setup):
     def go(target):
         nonlocal route
         route = target
+        if target.name != "settings":
+            context.memory.settings_return = None
         shell.show_screen(PAGES[target.name](context, target.argument))
 
     def refresh():

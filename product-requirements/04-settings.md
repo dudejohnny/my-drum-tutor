@@ -37,6 +37,9 @@ Shortcuts, About.
 | ST-13a | In *Module* setup the user is responsible for hearing the app's audio (backing, click, guide drums) together with the module, for example through the module's audio input. The app only needs the output-device choice and the volumes. | Agreed |
 | ST-14 | The user can choose the metronome sound and the drum-kit sound used for song drums and their own hits. | Agreed |
 
+Leaving the settings returns to where they were opened from: the song on the practice screen,
+or else the catalog.
+
 ## Display
 
 | ID | Requirement | State |

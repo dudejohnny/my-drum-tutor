@@ -1,3 +1,5 @@
+from functools import partial
+
 from src.context import Route
 from src.pages.settings import (
     about,
@@ -8,6 +10,7 @@ from src.pages.settings import (
     shortcuts,
     users,
 )
+from src.pages.settings.page import leave_settings
 from src.ui.settings.frame import FrameSetup, PageLink, settings_frame
 from src.ui.widgets import Screen
 
@@ -34,6 +37,7 @@ TITLES = {
 def open_page(context, name):
     name = name or "input"
     page = PAGES[name](context, lambda: context.go(Route("settings", name)))
+    leave = partial(leave_settings, context)
     widget = settings_frame(
         FrameSetup(
             pages=[PageLink(key, title) for key, title in TITLES.items()],
@@ -42,13 +46,13 @@ def open_page(context, name):
             subtitle=page.subtitle,
             content=page.screen.widget,
             on_page=lambda chosen: context.go(Route("settings", chosen)),
-            on_back=lambda: context.go(Route("catalog")),
+            on_back=leave,
             on_reset=page.reset,
         )
     )
     return Screen(
         widget,
         frame=page.screen.frame,
-        actions=page.screen.actions,
+        actions={"back": leave} | (page.screen.actions or {}),
         close=page.screen.close,
     )

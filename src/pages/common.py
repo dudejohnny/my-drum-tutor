@@ -45,7 +45,7 @@ def switch_user(context, user):
     context.refresh()
 
 
-def page_header(context, title, subtitle="", *, back=None):
+def page_header(context, title, subtitle="", *, back=None, open_settings=None):
     header = make_header(
         HeaderSetup(
             context.theme(),
@@ -53,7 +53,7 @@ def page_header(context, title, subtitle="", *, back=None):
             subtitle,
             back or (lambda: context.go(Route("catalog"))),
             lambda user: switch_user(context, user),
-            lambda: context.go(Route("settings")),
+            open_settings or (lambda: context.go(Route("settings"))),
         )
     )
     header.show_user(user_view(context))

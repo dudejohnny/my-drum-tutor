@@ -1,10 +1,20 @@
 from dataclasses import make_dataclass
 
-from PySide6.QtCore import QPoint
+from PySide6.QtCore import QPoint, QSize
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QMenu
 
-from src.ui.widgets import AvatarRequest, avatar, box, button, keys_text, label, row
+from src.ui.widgets import (
+    AvatarRequest,
+    GearRequest,
+    avatar,
+    box,
+    button,
+    gear,
+    keys_text,
+    label,
+    row,
+)
 
 HeaderSetup = make_dataclass(
     "HeaderSetup",
@@ -21,6 +31,8 @@ Header = make_dataclass(
     slots=True,
 )
 UserButton = make_dataclass("UserButton", ["widget", "show"], frozen=True, slots=True)
+
+GEAR_PIXELS = 22
 
 
 def user_button(on_switch):
@@ -55,8 +67,11 @@ def make_header(header_setup):
     device = label("", role="pill")
     user = user_button(header_setup.on_switch)
     settings = button(
-        "⚙", header_setup.on_settings, role="flat", tip=keys_text("Settings (Ctrl+,)")
+        "", header_setup.on_settings, role="icon", tip=keys_text("Settings (Ctrl+,)")
     )
+    settings.setAccessibleName("Settings")
+    settings.setIcon(QIcon(gear(GearRequest(theme.text, GEAR_PIXELS))))
+    settings.setIconSize(QSize(GEAR_PIXELS, GEAR_PIXELS))
     widget = box(
         row(
             back, 16, title, 8, subtitle, None, best, user.widget, device, settings, margins=10

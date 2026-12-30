@@ -548,7 +548,7 @@ Screens follow the mockups. Details that the mockups do not show:
 | Import preview | Runs `derive` again on each change. Listen plays the song from the preview |
 | Align | Waveform from decoded peaks; drag or type bar 1; nudge 1, 10, 100 ms; plays with click and drums |
 | Statistics | Minutes per day (30 days), calendar month, accuracy trend, overall weak drums and songs |
-| Settings | One file per page. Each page has "Reset to defaults". Display also offers window sizes 1280x800, 1440x900, 1920x1080 and full screen (ST-16) |
+| Settings | One file per page. Each page has "Reset to defaults". Display also offers window sizes 1280x800, 1440x900, 1920x1080 and full screen (ST-16). Opened from a song, Back and Esc return to that song with its mode, loop and tempo (`Memory.settings_return`); otherwise they return to the catalog |
 
 **Shortcuts** (Ctrl is Cmd on Mac): Space play; Home restart; Up and Down tempo ±1; Shift+Up and
 Shift+Down ±5; Ctrl+0 100%; Ctrl+L select loop; Ctrl+Shift+L clear loop; Ctrl+M metronome; Ctrl+D

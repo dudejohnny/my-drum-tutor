@@ -17,7 +17,11 @@ PracticeRoute = make_dataclass(
 )
 Memory = make_dataclass(
     "Memory",
-    [("catalog_filter", object, None), ("selected_song", str, None)],
+    [
+        ("catalog_filter", object, None),
+        ("selected_song", str, None),
+        ("settings_return", object, None),
+    ],
     slots=True,
 )
 Context = make_dataclass(

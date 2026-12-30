@@ -3,7 +3,6 @@ from functools import partial
 
 from src.chart.drums import DRUMS
 from src.chart.model import Thresholds
-from src.context import Route
 from src.inputs.mapping import (
     SHORTCUTS,
     bind_key,
@@ -17,7 +16,7 @@ from src.inputs.midi_device import list_devices
 from src.inputs.presets import BUILT_IN, Preset
 from src.judging.calibration import VelocitySamples, velocity_ranges
 from src.pages.calibrating import make_calibrating
-from src.pages.settings.page import SettingsPage
+from src.pages.settings.page import SettingsPage, leave_settings
 from src.store.model import InputSettings
 from src.ui.dialogs import TextRequest, ask_text
 from src.ui.settings.input import (
@@ -261,7 +260,7 @@ def open_page(context, reload):
         for shortcut in SHORTCUTS
         if shortcut.action not in ("back", "settings", "full_screen", "full_screen_2")
     }
-    actions["back"] = lambda: cancel() if learning else context.go(Route("catalog"))
+    actions["back"] = lambda: cancel() if learning else leave_settings(context)
     return SettingsPage(
         Screen(screen.widget, frame=frame, actions=actions, close=calibrating.stop),
         "Choose how you play and which pad or key triggers each drum.",

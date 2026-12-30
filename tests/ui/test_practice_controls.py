@@ -3,6 +3,7 @@ import pytest
 from PySide6.QtCore import QRectF, QTimer
 from PySide6.QtWidgets import QApplication, QPushButton
 
+from src.chart.model import BarRange
 from src.context import PracticeRoute, Route
 from src.inputs.model import Stroke
 from src.pages import common
@@ -72,3 +73,40 @@ def test_the_user_is_shown_and_switched_in_one_menu(harness, route):
     QTimer.singleShot(0, choose)
     shown.click()
     assert profile.user().name == "Maya"
+
+
+def open_by_button(harness):
+    buttons = harness.screen().widget.findChildren(QPushButton)
+    found = next(b for b in buttons if b.accessibleName() == "Settings")
+    assert not found.icon().isNull()
+    found.click()
+
+
+def open_by_shortcut(harness):
+    harness.context.shell.perform("settings")
+
+
+def leave_by_button(harness):
+    harness.press("‹  Settings")
+
+
+def leave_by_shortcut(harness):
+    harness.context.shell.perform("back")
+
+
+@pytest.mark.parametrize("enter", [open_by_button, open_by_shortcut])
+@pytest.mark.parametrize("leave", [leave_by_button, leave_by_shortcut])
+def test_settings_opened_from_a_song_return_to_it(harness, enter, leave):
+    loop = BarRange(1, 2)
+    practise(harness, mode="wait", loop=loop, bpm=70, autoplay=True)
+    harness.run(0.1)
+    enter(harness)
+    harness.press("Display")
+    leave(harness)
+    route = harness.context.route()
+    assert route.name == "practice"
+    assert route.argument == PracticeRoute("beat01", mode="wait", loop=loop, bpm=70)
+    harness.context.go(Route("catalog"))
+    harness.context.shell.perform("settings")
+    leave(harness)
+    assert harness.context.route().name == "catalog"

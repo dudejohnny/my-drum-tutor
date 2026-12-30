@@ -138,6 +138,7 @@ QPushButton#flat:hover {{ color: {theme.text}; }}
 QPushButton#flat:checked {{ background: {theme.raised}; color: {theme.text}; }}
 QPushButton#link {{ background: transparent; border: none; color: {theme.accent};
     padding: {px(0.2)}; }}
+QPushButton#icon {{ padding: {px(0.35)}; }}
 QPushButton#chip {{ border-radius: {px(1.1)}; }}
 QPushButton#segment {{ border-radius: {px(0.5)}; border-color: transparent; }}
 QPushButton#key {{ min-width: {px(3)}; }}

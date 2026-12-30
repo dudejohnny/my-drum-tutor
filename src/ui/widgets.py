@@ -1,8 +1,8 @@
 import sys
 from dataclasses import make_dataclass
 
-from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QPainter, QPixmap
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QColor, QPainter, QPainterPath, QPixmap, QTransform
 from PySide6.QtWidgets import (
     QButtonGroup,
     QComboBox,
@@ -35,6 +35,7 @@ Choice = make_dataclass("Choice", ["value", "label"], frozen=True, slots=True)
 AvatarRequest = make_dataclass(
     "AvatarRequest", ["name", "color", "size"], frozen=True, slots=True
 )
+GearRequest = make_dataclass("GearRequest", ["color", "size"], frozen=True, slots=True)
 SegmentSetup = make_dataclass(
     "SegmentSetup", ["choices", "current", "on_change"], frozen=True, slots=True
 )
@@ -45,6 +46,8 @@ ToggleSetup = make_dataclass(
     "ToggleSetup", ["theme", "on", "on_change"], frozen=True, slots=True
 )
 
+GEAR_TEETH = 8
+GEAR_UNITS = 100
 NO_FOCUS = Qt.FocusPolicy.NoFocus
 
 
@@ -246,6 +249,33 @@ def avatar(avatar_request):
         painter.setPen(QColor("white"))
         letter = avatar_request.name[:1].upper()
         painter.drawText(QRectF(0, 0, size, size), Qt.AlignmentFlag.AlignCenter, letter)
+    return pixmap
+
+
+def gear_path():
+    tooth = QPainterPath(QPointF(-8, -48))
+    for x, y in [(8, -48), (12, -20), (-12, -20)]:
+        tooth.lineTo(x, y)
+    tooth.closeSubpath()
+    path = QPainterPath()
+    path.addEllipse(QPointF(0, 0), 33, 33)
+    for number in range(GEAR_TEETH):
+        path = path.united(QTransform().rotate(360 * number / GEAR_TEETH).map(tooth))
+    hole = QPainterPath()
+    hole.addEllipse(QPointF(0, 0), 15, 15)
+    return path.subtracted(hole)
+
+
+def gear(gear_request):
+    size = gear_request.size
+    pixmap = QPixmap(size * 2, size * 2)
+    pixmap.setDevicePixelRatio(2)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    with QPainter(pixmap) as painter:
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.translate(size / 2, size / 2)
+        painter.scale(size / GEAR_UNITS, size / GEAR_UNITS)
+        painter.fillPath(gear_path(), QColor(gear_request.color))
     return pixmap
 
 
