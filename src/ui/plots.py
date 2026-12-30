@@ -4,11 +4,19 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
-from src.ui.painter import rounded
+from src.ui.painter import alpha, rounded
 
 LineData = make_dataclass(
     "LineData", ["theme", "values", "low", "high", "labels"], frozen=True, slots=True
 )
+HistogramData = make_dataclass(
+    "HistogramData", ["theme", "bins", "on_time", "late"], frozen=True, slots=True
+)
+BarGridData = make_dataclass(
+    "BarGridData", ["theme", "scores", "bar_count", "on_bar"], frozen=True, slots=True
+)
+
+BARS_PER_ROW = 32
 
 
 def plot_widget(height, draw):
@@ -80,4 +88,90 @@ def percent_bar(theme, score, color):
 
     widget = plot_widget(12, draw)
     widget.setMinimumWidth(80)
+    return widget
+
+
+def histogram(histogram_data, *, height=110):
+    theme = histogram_data.theme
+    on_time, late = histogram_data.on_time, histogram_data.late
+
+    def draw(painter, widget):
+        small_font(painter)
+        bins = histogram_data.bins
+        width, bottom = widget.width(), widget.height() - 16
+        step = width / len(bins)
+        zone = width * on_time / late
+        painter.fillRect(
+            QRectF((width - zone) / 2, 0, zone, bottom), alpha(theme.on_time, 0.12)
+        )
+        highest = max(bins, default=0) or 1
+        for i, count in enumerate(bins):
+            middle = (i + 0.5) / len(bins) * 2 * late - late
+            color = theme.on_time
+            if abs(middle) > on_time:
+                color = theme.early if middle < 0 else theme.late
+            size = max(1.5 if count else 0.5, (bottom - 4) * count / highest)
+            rect = QRectF(i * step + 1, bottom - size, max(1.0, step - 2), size)
+            rounded(painter, rect, color=color, radius=2)
+        painter.setPen(QPen(QColor(theme.note), 1, Qt.PenStyle.DashLine))
+        painter.drawLine(QPointF(width / 2, 0), QPointF(width / 2, bottom))
+        painter.setPen(QColor(theme.dim))
+        box = QRectF(0, bottom + 2, width, 14)
+        milliseconds = round(late * 1000)
+        painter.drawText(box, Qt.AlignmentFlag.AlignLeft, f"−{milliseconds} ms early")
+        painter.drawText(box, Qt.AlignmentFlag.AlignHCenter, "on time")
+        painter.drawText(box, Qt.AlignmentFlag.AlignRight, f"+{milliseconds} ms late")
+
+    return plot_widget(height, draw)
+
+
+def bar_color(theme, bar_score):
+    if bar_score.score >= 85:
+        return theme.on_time
+    return theme.missed if bar_score.missed > bar_score.early_late else theme.late
+
+
+def cell_rect(index, *, width):
+    size = (width - 4) / BARS_PER_ROW
+    row, column = divmod(index, BARS_PER_ROW)
+    return QRectF(column * size + 2, row * (size + 18) + 16, size - 4, size - 4)
+
+
+def bar_grid(bar_grid_data):
+    theme = bar_grid_data.theme
+    scores = {score.bar_index: score for score in bar_grid_data.scores}
+
+    def draw(painter, widget):
+        small_font(painter)
+        for index in range(bar_grid_data.bar_count):
+            rect = cell_rect(index, width=widget.width())
+            found = scores.get(index)
+            color = QColor(theme.raised)
+            if found:
+                color = QColor(bar_color(theme, found))
+                color.setAlphaF(1.0 if found.score >= 95 or found.score < 85 else 0.65)
+            rounded(painter, rect, color=color, radius=4)
+            if index % 8 == 0:
+                painter.setPen(QColor(theme.dim))
+                painter.drawText(QPointF(rect.left(), rect.top() - 4), str(index + 1))
+        rows = (bar_grid_data.bar_count - 1) // BARS_PER_ROW + 1
+        size = (widget.width() - 4) / BARS_PER_ROW
+        height = int(rows * (size + 18) + 20)
+        if widget.minimumHeight() != height:
+            widget.setMinimumHeight(height)
+
+    widget = plot_widget(80, draw)
+
+    def point(index):
+        return cell_rect(index, width=widget.width()).center()
+
+    def clicked(event):
+        for index in range(bar_grid_data.bar_count):
+            if cell_rect(index, width=widget.width()).contains(event.position()):
+                bar_grid_data.on_bar(index)
+                return
+
+    widget.mousePressEvent = clicked
+    widget.setCursor(Qt.CursorShape.PointingHandCursor)
+    widget.bar_point = point
     return widget

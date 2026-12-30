@@ -1,6 +1,14 @@
+from dataclasses import make_dataclass
+
+from src.chart.midi_writer import PlayedHit, Recording, write_hits
 from src.context import Route
 from src.store import users
+from src.ui.dialogs import PathRequest, ask_save_path
 from src.ui.header import DeviceView, HeaderSetup, UserView, make_header
+
+ExportedPlaying = make_dataclass(
+    "ExportedPlaying", ["title", "bpm", "hits"], frozen=True, slots=True
+)
 
 
 def device_view(context):
@@ -37,3 +45,19 @@ def page_header(context, title, subtitle="", *, back=None):
     header.show_user(user_view(context))
     header.show_device(device_view(context))
     return header
+
+
+def export_playing(context, exported_playing):
+    title = exported_playing.title
+    if not exported_playing.hits:
+        context.shell.toast("Play something first: there are no hits to save.")
+        return
+    path = ask_save_path(
+        PathRequest(context.shell.window, "Save my playing", "MIDI (*.mid)", f"{title}.mid")
+    )
+    if path:
+        hits = [
+            PlayedHit(max(h.at, 0.0), h.drum, h.velocity or 90) for h in exported_playing.hits
+        ]
+        path.write_bytes(write_hits(Recording(title, exported_playing.bpm, hits)))
+        context.shell.toast(f"Saved {path.name}")

@@ -2,13 +2,12 @@ from dataclasses import replace
 from datetime import date, datetime
 
 from src.chart.drums import DRUM_BY_NAME
-from src.chart.midi_writer import PlayedHit, Recording, write_hits
 from src.chart.model import BarRange
 from src.chart.timing import bar_at, beats
 from src.context import PracticeRoute, Route
 from src.judging.model import STRICTNESS
 from src.judging.score import BarInput, accuracy, bar_scores, summarise
-from src.pages.common import page_header
+from src.pages.common import ExportedPlaying, export_playing, page_header
 from src.session import practice
 from src.session.model import CountBeat, PracticeOptions, RecordRequest
 from src.session.plan import place_at
@@ -17,7 +16,6 @@ from src.stats.bests import best_by_tempo, is_new_best
 from src.store import history, songs, users
 from src.store.model import PracticeDay, RunQuery, SongPreference
 from src.ui.chart_view import ChartData, ChartMarks, ExtraMark, Shadow
-from src.ui.dialogs import PathRequest, ask_save_path
 from src.ui.kit_view import KitData
 from src.ui.practice import (
     PracticeLive,
@@ -424,18 +422,7 @@ def open_page(context, practice_route):
 
     def export():
         current = player.state().practice
-        if not current.hits:
-            context.shell.toast("Play something first: there are no hits to save.")
-            return
-        path = ask_save_path(
-            PathRequest(
-                screen.widget, "Save my playing", "MIDI (*.mid)", f"{details.title}.mid"
-            )
-        )
-        if path:
-            hits = [PlayedHit(max(h.at, 0.0), h.drum, h.velocity or 90) for h in current.hits]
-            path.write_bytes(write_hits(Recording(details.title, current.bpm, hits)))
-            context.shell.toast(f"Saved {path.name}")
+        export_playing(context, ExportedPlaying(details.title, current.bpm, current.hits))
 
     def note_clicked(note_id):
         note = next(n for n in chart.notes if n.id == note_id)
