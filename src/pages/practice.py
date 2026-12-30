@@ -235,7 +235,7 @@ def open_page(context, practice_route):
             len(state.tempos),
             state.successes,
             state.setup.needed,
-            current.passes[-1].score if current.passes else None,
+            state.last_score,
             state.done,
         )
 
@@ -272,8 +272,10 @@ def open_page(context, practice_route):
         worst = min(scores, key=lambda b: b.score, default=None)
         saved = practice.saved_run(current)
         mode = {"play": "RUN COMPLETE", "wait": "WAIT MODE", "listen": "LISTEN"}
+        climbed = current.trainer and current.trainer.done
+        title = "TRAINER COMPLETE" if climbed else mode[current.run_plan.mode]
         heading = (
-            f"{mode[current.run_plan.mode]} · {current.bpm:.0f} BPM "
+            f"{title} · {current.bpm:.0f} BPM "
             f"({current.bpm / chart.bpm:.0%}) · {current.options.strictness.title()}"
         )
         note = "" if saved else "Not saved to history."

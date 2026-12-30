@@ -53,6 +53,7 @@ def open_harness():
         return app.context.shell.screen()
 
     def press(text):
+        qt_application.processEvents()
         buttons = screen().widget.findChildren(QAbstractButton)
         shown = [b for b in buttons if b.isVisible() and b.text().startswith(text)]
         assert shown, [b.text() for b in buttons]

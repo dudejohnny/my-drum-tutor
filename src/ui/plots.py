@@ -16,6 +16,8 @@ BarGridData = make_dataclass(
     "BarGridData", ["theme", "scores", "bar_count", "on_bar"], frozen=True, slots=True
 )
 
+StairData = make_dataclass("StairData", ["theme", "values"], frozen=True, slots=True)
+
 BARS_PER_ROW = 32
 
 
@@ -175,3 +177,39 @@ def bar_grid(bar_grid_data):
     widget.setCursor(Qt.CursorShape.PointingHandCursor)
     widget.bar_point = point
     return widget
+
+
+def stairs(stair_data, *, height=200):
+    theme = stair_data.theme
+    values = stair_data.values
+
+    def draw(painter, widget):
+        small_font(painter, 11)
+        low, high = min(values), max(values)
+        span = high - low or 1
+        step = (widget.width() - 24) / len(values)
+        bottom = widget.height() - 20
+
+        def y(value):
+            return bottom - 8 - (bottom - 30) * (value - low) / span
+
+        painter.setPen(QPen(QColor(theme.accent), 2.5))
+        for i, value in enumerate(values):
+            x = 12 + i * step
+            painter.drawLine(QPointF(x, y(value)), QPointF(x + step, y(value)))
+            if i:
+                painter.drawLine(QPointF(x, y(values[i - 1])), QPointF(x, y(value)))
+        painter.setPen(QColor(theme.note))
+        painter.drawText(QPointF(12, y(values[0]) - 8), f"{values[0]:.0f}")
+        if len(values) > 1:
+            painter.drawText(
+                QPointF(widget.width() - 36, y(values[-1]) - 8), f"{values[-1]:.0f}"
+            )
+        painter.setPen(QColor(theme.line))
+        painter.drawLine(QPointF(12, bottom + 2), QPointF(widget.width() - 12, bottom + 2))
+        painter.setPen(QColor(theme.dim))
+        box = QRectF(12, bottom + 5, widget.width() - 24, 14)
+        painter.drawText(box, Qt.AlignmentFlag.AlignLeft, f"{values[0]:.0f} BPM")
+        painter.drawText(box, Qt.AlignmentFlag.AlignRight, f"{values[-1]:.0f} BPM")
+
+    return plot_widget(height, draw)

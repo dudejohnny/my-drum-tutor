@@ -9,7 +9,7 @@ TrainerSetup = make_dataclass(
 )
 Trainer = make_dataclass(
     "Trainer",
-    ["setup", "tempos", "step_index", "successes", "done"],
+    ["setup", "tempos", "step_index", "successes", "done", ("last_score", float, None)],
     frozen=True,
     slots=True,
 )
@@ -38,6 +38,7 @@ def begin(trainer_setup):
 def after_pass(trainer, score):
     if trainer.done:
         return trainer
+    trainer = replace(trainer, last_score=score)
     if score < trainer.setup.success_score:
         return replace(trainer, successes=0)
     successes = trainer.successes + 1
