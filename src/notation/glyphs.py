@@ -1,7 +1,8 @@
 from dataclasses import make_dataclass
 
 from src.chart.drums import DRUM_BY_NAME
-from src.notation.layout import PAD, bar_line_x, y_of
+from src.chart.model import bar_end
+from src.notation.layout import PAD, bar_line_x, x_at, y_of
 from src.notation.shapes import Ellipse, dot, line, path, text
 
 NoteHead = make_dataclass("NoteHead", ["x", "y", "note"], frozen=True, slots=True)
@@ -11,6 +12,7 @@ HEAD_RY = 0.44
 CROSS = 0.46
 STICKING_Y = 6.6
 LABEL_Y = -5.6
+ROLL_Y = -1.3
 
 
 def head_at(x, note):
@@ -84,6 +86,16 @@ def roll_slashes(x, y, note_id):
             role="note",
             note_id=note_id,
         )
+
+
+def roll_extension(chart_line, note):
+    end = min(note.tick + note.span, bar_end(chart_line.bars[-1]) - 1)
+    start_x, end_x = x_at(chart_line, note.tick) + 1.0, x_at(chart_line, end) - 0.6
+    count = int((end_x - start_x) / 0.5)
+    if count < 2:
+        return
+    points = [(start_x + i * 0.5, ROLL_Y + (i % 2) * 0.35) for i in range(count + 1)]
+    yield path(points, width=0.12, role="note", note_id=note.id)
 
 
 def accent_shapes(x, y, note_id):
@@ -161,7 +173,7 @@ def staff_shapes(chart_line):
             if section.first_bar == bar.index:
                 yield text(x + 2.4, LABEL_Y, section.name, size=1.3, role="section")
         if previous is None or meter(previous) != meter(bar):
-            at = 2.65 if position == 0 else x + PAD * 0.32
+            at = 2.8 if position == 0 else x + PAD * 0.32
             yield from time_signature(at, bar)
         previous = bar
     yield line(right, 0, right, 4, width=0.1, role="staff")

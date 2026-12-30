@@ -3,6 +3,7 @@ from src.notation.glyphs import (
     accent_shapes,
     head_at,
     head_shapes,
+    roll_extension,
     roll_slashes,
     staff_shapes,
     sticking_shapes,
@@ -25,6 +26,7 @@ def note_shapes(chart_line, note):
         yield from accent_shapes(head.x, min(head.y, 0) - 1.6, note.id)
     if note.ornament == "roll":
         yield from roll_slashes(head.x, head.y - 2.1, note.id)
+        yield from roll_extension(chart_line, note)
     if chart_line.show_sticking:
         yield from sticking_shapes(head)
 

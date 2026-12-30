@@ -7,6 +7,7 @@ from src.notation.glyphs import (
     head_at,
     head_shapes,
     rest_shapes,
+    roll_extension,
     roll_slashes,
     staff_shapes,
     sticking_shapes,
@@ -64,6 +65,7 @@ def group_shapes(chart_line, events, notes_by_id):
                 yield from accent_shapes(head.x, top - 0.85, head.note.id)
             if head.note.ornament == "roll":
                 yield from roll_slashes(x, top + 1.0, head.note.id)
+                yield from roll_extension(chart_line, head.note)
             if event.dots:
                 yield dot(head.x + 1.0, head.y - 0.25)
         if event.value > 1:
@@ -78,9 +80,16 @@ def group_shapes(chart_line, events, notes_by_id):
     yield from rest_and_tuplet_shapes(chart_line, events, top)
 
 
+def is_rolling(chart_line, tick):
+    return any(
+        note.ornament == "roll" and note.tick < tick < note.tick + note.span
+        for note in chart_line.notes
+    )
+
+
 def rest_and_tuplet_shapes(chart_line, events, top):
     for event in events:
-        if not event.note_ids:
+        if not event.note_ids and not is_rolling(chart_line, event.tick):
             x = note_x(chart_line, event.tick)
             yield from rest_shapes(x, event.value)
             if event.dots:
@@ -105,7 +114,8 @@ def bar_shapes(chart_line, position, notes_by_id):
     bar = chart_line.bars[position]
     beat_input = BeatInput(notes_between(chart_line.notes, [bar]), bar)
     if not beat_input.notes:
-        yield from whole_rest(chart_line, position)
+        if not is_rolling(chart_line, bar.start):
+            yield from whole_rest(chart_line, position)
         return
     for events in bar_groups(beat_input):
         yield from group_shapes(chart_line, events, notes_by_id)

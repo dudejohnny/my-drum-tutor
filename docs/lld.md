@@ -203,6 +203,8 @@ single note), rests, dots, tuplet number with bracket, accents above the beam, g
 grace notes small and slashed before the head, roll slashes on the stem, stickings under the staff,
 ledger line for crash. `heads.py`: same API and same staff, numbers, sections, heads, accents,
 parentheses, stickings, plus light beat lines; no stems, beams, rests or tuplets.
+A roll longer than one note value has a wavy line to its end, in both styles, and `full`
+writes no rests under it.
 `glyphs.py` holds what both share: `head_shapes(note_head)`, `rest_shapes`, `staff_shapes`.
 
 ## 4. judging
